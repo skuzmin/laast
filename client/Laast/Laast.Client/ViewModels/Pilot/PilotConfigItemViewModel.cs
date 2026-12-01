@@ -1,45 +1,59 @@
-using System.Collections.Generic;
+using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Laast.Client.Enums;
 using Laast.Client.Models;
 using Laast.Client.ViewModels.Common;
-using Laast.ProtocolGenerator.Generated;
 
 namespace Laast.Client.ViewModels.Pilot;
 
-public partial class PilotConfigItemViewModel(PilotAction model, PilotConfigItemContext context) : ObservableObject
+public partial class PilotConfigItemViewModel : ObservableObject
 {
-    public Field<PilotActionType?> ActionType { get; set; } = Field.Create(model.ActionType);
-    public Field<string> Key { get; set; } = Field.Create(model.Key);
-    public Field<int?> PositionX { get; set; } = Field.Create(model.PositionX);
-    public Field<int?> PositionY { get; set; } = Field.Create(model.PositionY);
-    public Field<int?> DispersionPx { get; set; } = Field.Create(model.DispersionPx);
-    public Field<int?> IntervalMinMs { get; set; } = Field.Create(model.IntervalMinMs);
-    public Field<int?> IntervalMaxMs { get; set; } = Field.Create(model.IntervalMaxMs);
-    public string Description { get; set; } = model.Description;
+    public Field<PilotActionType?> ActionType { get; }
+    public Field<string> Key { get; }
+    public Field<int?> PositionX { get; }
+    public Field<int?> PositionY { get; }
+    public Field<int?> DispersionPx { get; }
+    public Field<int?> IntervalMinMs { get; }
+    public Field<int?> IntervalMaxMs { get; }
+    public string Description { get; set; }
+    private readonly PilotConfigItemContext _context;
 
-    public IReadOnlyList<ActionTypeOption> ActionTypes { get; } =
-    [
-        new(PilotActionType.Keyboard, "Keyboard", "keyboard.png"),
-        new(PilotActionType.Mouse, "Mouse", "mouse.png"),
-    ];
-
-    public IReadOnlyList<Item> MouseButtons { get; } =
-    [
-        new(LaastProtocol.MouseButtons.BTN_LEFT, "LMB (Left Mouse Button)"),
-        new(LaastProtocol.MouseButtons.BTN_RIGHT, "RMB (Right Mouse Button)"),
-        new(LaastProtocol.MouseButtons.BTN_MIDDLE, "MMB (Middle Mouse Button)"),
-        new(LaastProtocol.MouseButtons.BTN_FORWARD, "M4 (Mouse Forward Button)"),
-        new(LaastProtocol.MouseButtons.BTN_BACK, "M5 (Mouse Back Button)"),
-    ];
-
-    public IReadOnlyList<string> KeyboardKeys => LaastProtocol.KeyboardKeys;
     [ObservableProperty] private bool _isExpanded;
+    [ObservableProperty] private bool _isValid;
+
+    public PilotConfigItemViewModel(PilotAction model, PilotConfigItemContext context)
+    {
+        _context = context;
+        ActionType = Field.Create(model.ActionType);
+        Key = Field.Create(model.Key);
+        PositionX = Field.Create(model.PositionX);
+        PositionY = Field.Create(model.PositionY);
+        DispersionPx = Field.Create(model.DispersionPx);
+        IntervalMinMs = Field.Create(model.IntervalMinMs);
+        IntervalMaxMs = Field.Create(model.IntervalMaxMs);
+        Description = model.Description;
+
+        ActionType.ValueChanged += OnActionTypeChanged;
+        ActionType.ValueChanged += OnValueChanged;
+        Key.ValueChanged += OnValueChanged;
+        PositionX.ValueChanged += OnValueChanged;
+        PositionY.ValueChanged += OnValueChanged;
+        DispersionPx.ValueChanged += OnValueChanged;
+        IntervalMinMs.ValueChanged += OnValueChanged;
+        IntervalMaxMs.ValueChanged += OnValueChanged;
+        IsValid = true;
+    }
+
+    private void OnValueChanged<T>(Field<T> value)
+    {
+        IsValid = ActionType.IsValid && Key.IsValid && IntervalMinMs.IsValid && IntervalMaxMs.IsValid
+                  && PositionX.IsValid && PositionY.IsValid && DispersionPx.IsValid;
+    }
 
     partial void OnIsExpandedChanged(bool value)
     {
-        context.ExpandedChanged();
+        _context.ExpandedChanged();
     }
 
     public static PilotConfigItemViewModel CreateEmpty(PilotConfigItemContext context)
@@ -57,6 +71,25 @@ public partial class PilotConfigItemViewModel(PilotAction model, PilotConfigItem
             DispersionPx = DispersionPx.Value
         };
 
+    public bool Validate()
+    {
+        var isActionKeyValid = ActionType.Validate() & Key.Validate();
+        var isIntervalValid = IntervalMinMs.Validate() & IntervalMaxMs.Validate();
+        var isPositionValid = ActionType.Value == PilotActionType.Keyboard ||
+                              PositionX.Validate() & PositionY.Validate() & DispersionPx.Validate();
+
+        IsValid = isPositionValid & isActionKeyValid & isIntervalValid;
+        return IsValid;
+    }
+
+    private void OnActionTypeChanged<T>(Field<T> value)
+    {
+        Key.Value = "";
+        PositionX.Value = null;
+        PositionY.Value = null;
+        DispersionPx.Value = null;
+    }
+
     [RelayCommand]
     private void SelectClickPosition()
     {
@@ -64,5 +97,5 @@ public partial class PilotConfigItemViewModel(PilotAction model, PilotConfigItem
     }
 
     [RelayCommand]
-    private void RemoveAction() => context.RemoveAction(this);
+    private void RemoveAction() => _context.RemoveAction(this);
 }

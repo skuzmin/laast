@@ -3,17 +3,28 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Laast.Client.ViewModels.Common;
 
-public partial class Field<T>(T value) : ObservableObject
+public partial class Field<T>(T value, bool isRequired = true) : ObservableObject
 {
     [ObservableProperty] private T _value = value;
-    [ObservableProperty] private string _errorMsg = "";
     [ObservableProperty] private bool _isDirty;
-    public event Action<T>? ValueChanged;
+    [ObservableProperty] private bool _isValid = true;
+    public event Action<Field<T>>? ValueChanged;
 
     partial void OnValueChanged(T value)
     {
+        if (isRequired)
+        {
+            Validate();
+        }
+
         IsDirty = true;
-        ValueChanged?.Invoke(value);
+        ValueChanged?.Invoke(this);
+    }
+
+    public bool Validate()
+    {
+        IsValid = Value is not null && (Value is not string s || !string.IsNullOrEmpty(s));
+        return IsValid;
     }
 }
 

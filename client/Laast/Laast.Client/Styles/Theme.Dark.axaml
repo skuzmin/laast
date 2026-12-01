@@ -58,12 +58,16 @@
     <SolidColorBrush x:Key="TextBlockActiveBorderBrush" Color="{StaticResource BronzeColor}" />
     <SolidColorBrush x:Key="TextBlockPlaceholderForeground" Color="{StaticResource UmberColor}" />
     <SolidColorBrush x:Key="TextSelectionBackground" Color="{StaticResource SeafoamColor}" />
+    <SolidColorBrush x:Key="TextBlockErrorBorderBrush" Color="{StaticResource DarkRedColor}" />
+    <SolidColorBrush x:Key="TextBlockErrorBorderBrushPointerOver" Color="{StaticResource RedColor}" />
 
     <!-- Expander(Accordion) -->
     <SolidColorBrush x:Key="ExpanderClosedBorderBrush" Color="{StaticResource SlateTealColor}" />
     <SolidColorBrush x:Key="ExpanderOpenedBorderBrush" Color="{StaticResource SlateTealLightColor}" />
     <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="{StaticResource CharcoalTeal}" />
     <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="{StaticResource SlateTealColor}" />
+    <SolidColorBrush x:Key="ExpanderHeaderErrorBackground" Color="{StaticResource DarkRedColor}" />
+    <SolidColorBrush x:Key="ExpanderHeaderErrorBackgroundPointerOver" Color="{StaticResource RedColor}" />
     <SolidColorBrush x:Key="ExpanderHeaderChevronIconFill" Color="{StaticResource WhiteColor}" />
 
     <!-- ComboBox -->
@@ -72,6 +76,8 @@
     <SolidColorBrush x:Key="ComboBoxPlaceholderForeground" Color="{StaticResource UmberColor}" />
     <SolidColorBrush x:Key="ComboBoxSelectedBackground" Color="{StaticResource SeafoamColor}" />
     <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="{StaticResource DarkGrayColor}" />
+    <SolidColorBrush x:Key="ComboBoxErrorBorderBrush" Color="{StaticResource DarkRedColor}" />
+    <SolidColorBrush x:Key="ComboBoxErrorBorderBrushPointerOver" Color="{StaticResource RedColor}" />
 
     <!-- AutoCompleteBox -->
     <SolidColorBrush x:Key="AutoCompleteBoxBackground" Color="{StaticResource SageGreen}" />

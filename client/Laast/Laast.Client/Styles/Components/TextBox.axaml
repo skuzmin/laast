@@ -12,15 +12,28 @@
         <Style Selector="^:pointerover, ^:focus">
             <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
         </Style>
+        <Style Selector="^ /template/ Border#PART_BorderElement">
+            <Setter Property="BorderThickness" Value="{StaticResource Border-2}" />
+        </Style>
         <Style
             Selector="^:pointerover /template/ Border#PART_BorderElement,
                 ^:focus /template/ Border#PART_BorderElement">
             <Setter Property="Background" Value="{DynamicResource TextBlockBackground}" />
             <Setter Property="BorderBrush" Value="{DynamicResource TextBlockActiveBorderBrush}" />
-            <Setter Property="BorderThickness" Value="{StaticResource Border-2}" />
         </Style>
         <Style Selector="^ /template/ TextBlock#PART_Placeholder">
             <Setter Property="Foreground" Value="{DynamicResource TextBlockPlaceholderForeground}" />
+        </Style>
+    </Style>
+    <!-- Error -->
+    <Style Selector=".laast-app TextBox.error">
+        <Style Selector="^ /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource TextBlockErrorBorderBrush}" />
+        </Style>
+        <Style
+            Selector="^:pointerover /template/ Border#PART_BorderElement,
+                ^:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource TextBlockErrorBorderBrushPointerOver}" />
         </Style>
     </Style>
 </Styles>

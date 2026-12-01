@@ -1,7 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Style Selector=".laast-app AutoCompleteBox">
-
         <Style Selector="^ /template/ Border#PART_SuggestionsContainer">
             <Setter Property="Background" Value="{DynamicResource AutoCompleteBoxBackground}" />
         </Style>
@@ -20,6 +19,19 @@
             </Style>
             <Style Selector="^:nth-last-child(1) /template/ ContentPresenter#PART_ContentPresenter">
                 <Setter Property="CornerRadius" Value="{DynamicResource Radius-ListPopupLastItem}" />
+            </Style>
+        </Style>
+    </Style>
+    <!-- Error -->
+    <Style Selector=".laast-app AutoCompleteBox.error">
+        <Style Selector="^ /template/ TextBox#PART_TextBox">
+            <Style Selector="^ /template/ Border#PART_BorderElement">
+                <Setter Property="BorderBrush" Value="{DynamicResource TextBlockErrorBorderBrush}" />
+            </Style>
+            <Style
+                Selector="^:pointerover /template/ Border#PART_BorderElement,
+                ^:focus /template/ Border#PART_BorderElement">
+                <Setter Property="BorderBrush" Value="{DynamicResource TextBlockErrorBorderBrushPointerOver}" />
             </Style>
         </Style>
     </Style>

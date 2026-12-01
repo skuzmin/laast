@@ -60,4 +60,11 @@
             </Style>
         </Style>
     </Style>
+    <!-- Error -->
+    <Style Selector=".laast-app ComboBox.error">
+        <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxErrorBorderBrush}" />
+        <Style Selector="^:pointerover /template/ Border#Background, ^:dropdownopen /template/ Border#Background">
+            <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxErrorBorderBrushPointerOver}" />
+        </Style>
+    </Style>
 </Styles>

@@ -13,7 +13,10 @@
                         Command="{Binding BackCommand}">
                     <Image Source="/Assets/Icons/back.png" />
                 </Button>
-                <TextBox Grid.Column="2" PlaceholderText="Configuration name" Text="{Binding Name}"></TextBox>
+                <TextBox Grid.Column="2"
+                         PlaceholderText="Configuration name"
+                         Classes.error="{Binding !Name.IsValid}"
+                         Text="{Binding Name.Value}" />
                 <Button Grid.Column="4" Classes="btn primary" IsEnabled="{Binding Actions.Count}"
                         Command="{Binding ToggleExpandCollapseAllCommand}">
                     <Panel>
@@ -61,6 +64,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="pilot:PilotConfigItemViewModel">
                                     <Expander HorizontalAlignment="Stretch"
+                                              Classes.error="{Binding !IsValid}"
                                               IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
                                         <Expander.Header>
                                             <Grid ColumnDefinitions="Auto *,Auto">
@@ -84,8 +88,9 @@
                                                 <StackPanel Spacing="{StaticResource Spacing-2}">
                                                     <ComboBox
                                                         x:Name="ActionTypeComboBox"
+                                                        Classes.error="{Binding !ActionType.IsValid}"
                                                         PlaceholderText="Action type"
-                                                        ItemsSource="{Binding ActionTypes}"
+                                                        ItemsSource="{x:Static pilot:PilotOptions.ActionTypes}"
                                                         SelectedValueBinding="{Binding Id}"
                                                         SelectedValue="{Binding ActionType.Value}">
                                                         <ComboBox.ItemTemplate>
@@ -99,9 +104,10 @@
                                                     </ComboBox>
                                                     <ComboBox
                                                         PlaceholderText="Mouse button"
+                                                        Classes.error="{Binding !Key.IsValid}"
                                                         IsVisible="{Binding #ActionTypeComboBox.SelectedValue, Converter={x:Static ObjectConverters.Equal},
                                                         ConverterParameter={x:Static enums:PilotActionType.Mouse}}"
-                                                        ItemsSource="{Binding MouseButtons}"
+                                                        ItemsSource="{x:Static pilot:PilotOptions.MouseButtons}"
                                                         SelectedValueBinding="{Binding Id}"
                                                         SelectedValue="{Binding Key.Value}">
                                                         <ComboBox.ItemTemplate>
@@ -113,29 +119,34 @@
                                                         </ComboBox.ItemTemplate>
                                                     </ComboBox>
                                                     <AutoCompleteBox
+                                                        Classes.error="{Binding !Key.IsValid}"
                                                         IsVisible="{Binding #ActionTypeComboBox.SelectedValue, Converter={x:Static ObjectConverters.Equal},
                                                         ConverterParameter={x:Static enums:PilotActionType.Keyboard}}"
                                                         PlaceholderText="Key"
                                                         SelectedItem="{Binding Key.Value}"
                                                         FilterMode="Contains"
                                                         MinimumPrefixLength="0"
-                                                        ItemsSource="{Binding KeyboardKeys}" />
+                                                        ItemsSource="{x:Static pilot:PilotOptions.KeyboardKeys}" />
                                                 </StackPanel>
                                             </GroupBox>
                                             <GroupBox Grid.Row="0" Grid.Column="3" Grid.ColumnSpan="2"
                                                       Header="Interval">
                                                 <StackPanel Spacing="{StaticResource Spacing-2}">
                                                     <NumericUpDown Value="{Binding IntervalMinMs.Value}"
+                                                                   Classes.error="{Binding !IntervalMinMs.IsValid}"
                                                                    PlaceholderText="From (ms)"
                                                                    FormatString="0"
                                                                    ParsingNumberStyle="Integer"
                                                                    Minimum="0"
+                                                                   Maximum="1000000000"
                                                                    ShowButtonSpinner="False" />
                                                     <NumericUpDown Value="{Binding IntervalMaxMs.Value}"
+                                                                   Classes.error="{Binding !IntervalMaxMs.IsValid}"
                                                                    PlaceholderText="To (ms)"
                                                                    FormatString="0"
                                                                    ParsingNumberStyle="Integer"
                                                                    Minimum="0"
+                                                                   Maximum="1000000000"
                                                                    ShowButtonSpinner="False" />
                                                 </StackPanel>
                                             </GroupBox>
@@ -146,26 +157,32 @@
                                                       ConverterParameter={x:Static enums:PilotActionType.Mouse}}">
                                                 <Grid ColumnDefinitions="*, *, Auto, *" ColumnSpacing="8">
                                                     <NumericUpDown Grid.Column="0" Value="{Binding PositionX.Value}"
+                                                                   Classes.error="{Binding !PositionX.IsValid}"
                                                                    PlaceholderText="X (px)"
                                                                    FormatString="0"
                                                                    ParsingNumberStyle="Integer"
                                                                    Minimum="0"
+                                                                   Maximum="1000000000"
                                                                    ShowButtonSpinner="False" />
                                                     <NumericUpDown Grid.Column="1" Value="{Binding PositionY.Value}"
+                                                                   Classes.error="{Binding !PositionY.IsValid}"
                                                                    PlaceholderText="Y (px)"
                                                                    FormatString="0"
                                                                    ParsingNumberStyle="Integer"
                                                                    Minimum="0"
+                                                                   Maximum="1000000000"
                                                                    ShowButtonSpinner="False" />
                                                     <Button Grid.Column="2" Classes="btn primary">
                                                         <Image Source="/Assets/Icons/target.png" />
                                                     </Button>
                                                     <NumericUpDown Grid.Column="3"
                                                                    Value="{Binding DispersionPx.Value}"
+                                                                   Classes.error="{Binding !DispersionPx.IsValid}"
                                                                    PlaceholderText="Dispersion (px)"
                                                                    FormatString="0"
                                                                    ParsingNumberStyle="Integer"
                                                                    Minimum="0"
+                                                                   Maximum="1000000000"
                                                                    ShowButtonSpinner="False" />
                                                 </Grid>
                                             </GroupBox>

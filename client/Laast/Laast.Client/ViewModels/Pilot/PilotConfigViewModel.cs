@@ -19,7 +19,7 @@ public partial class PilotConfigViewModel : ViewModelBase
     public ObservableCollection<PilotConfigItemViewModel> Actions { get; }
     private readonly PilotConfigItemContext _itemContext;
     private bool _isBulkUpdate;
-    [ObservableProperty] private string _name;
+    [ObservableProperty] private Field<string> _name;
     [ObservableProperty] private bool _isListExpanded;
 
     public PilotConfigViewModel(
@@ -29,7 +29,7 @@ public partial class PilotConfigViewModel : ViewModelBase
         PilotConfiguration? pilotConfiguration = null)
     {
         pilotConfiguration ??= new PilotConfiguration();
-        _name = pilotConfiguration.Name;
+        _name = Field.Create(pilotConfiguration.Name);
         _config = pilotConfiguration;
         _navigationService = navigationService;
         _pilotService = pilotService;
@@ -68,7 +68,13 @@ public partial class PilotConfigViewModel : ViewModelBase
     [RelayCommand]
     private void Save()
     {
-        _config.Name = Name;
+        var isActionValid = Actions.Select(a => a.Validate()).All(r => r);
+        if (!Name.Validate() || !isActionValid)
+        {
+            return;
+        }
+
+        _config.Name = Name.Value;
         _config.Actions = [.. Actions.Select(a => a.GetSaveObj())];
         _pilotService.SaveConfiguration(_config);
         _navigationService.TryToNavigate(AppPage.Pilot);

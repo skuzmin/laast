@@ -1,0 +1,22 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- General -->
+    <Style Selector=".laast-app NumericUpDown">
+        <Style Selector="^ /template/ ButtonSpinner#PART_Spinner /template/ Border">
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+    </Style>
+    <!-- Error -->
+    <Style Selector=".laast-app NumericUpDown.error">
+        <Style Selector="^ /template/ TextBox">
+            <Style Selector="^ /template/ Border#PART_BorderElement">
+                <Setter Property="BorderBrush" Value="{DynamicResource TextBlockErrorBorderBrush}" />
+            </Style>
+            <Style
+                Selector="^:pointerover /template/ Border#PART_BorderElement,
+                ^:focus /template/ Border#PART_BorderElement">
+                <Setter Property="BorderBrush" Value="{DynamicResource TextBlockErrorBorderBrushPointerOver}" />
+            </Style>
+        </Style>
+    </Style>
+</Styles>

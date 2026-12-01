@@ -61,7 +61,6 @@
                 <Setter Property="FlowDirection" Value="LeftToRight" />
             </Style>
             <Style Selector="^ /template/ Border#ExpandCollapseChevronBorder">
-                <!-- <Setter Property="Margin" Value="0"></Setter> -->
                 <Setter Property="IsVisible" Value="False" />
             </Style>
         </Style>
@@ -96,6 +95,17 @@
         <Style Selector="^ /template/ Border#ExpanderContent">
             <Setter Property="BorderBrush" Value="{DynamicResource ExpanderOpenedBorderBrush}" />
             <Setter Property="Background" Value="Transparent" />
+        </Style>
+    </Style>
+
+    <!-- Expander : Error -->
+    <Style Selector=".laast-app Expander.error">
+        <Style Selector="^ /template/ ToggleButton#ExpanderHeader /template/ Border#ToggleButtonBackground">
+            <Setter Property="Background" Value="{DynamicResource ExpanderHeaderErrorBackground}" />
+        </Style>
+        <Style
+            Selector="^ /template/ ToggleButton#ExpanderHeader:pointerover /template/ Border#ToggleButtonBackground">
+            <Setter Property="Background" Value="{DynamicResource ExpanderHeaderErrorBackgroundPointerOver}" />
         </Style>
     </Style>
 </Styles>
