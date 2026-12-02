@@ -68,7 +68,8 @@ public partial class PilotConfigViewModel : ViewModelBase
     [RelayCommand]
     private void Save()
     {
-        var isActionValid = Actions.Select(a => a.Validate()).All(r => r);
+        var results = Actions.Select(a => a.Validate()).ToList();
+        var isActionValid = results.All(r => r);
         if (!Name.Validate() || !isActionValid)
         {
             return;

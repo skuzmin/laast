@@ -1,4 +1,3 @@
-using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Laast.Client.Enums;
@@ -48,7 +47,8 @@ public partial class PilotConfigItemViewModel : ObservableObject
     private void OnValueChanged<T>(Field<T> value)
     {
         IsValid = ActionType.IsValid && Key.IsValid && IntervalMinMs.IsValid && IntervalMaxMs.IsValid
-                  && PositionX.IsValid && PositionY.IsValid && DispersionPx.IsValid;
+                  && (ActionType.Value == PilotActionType.Keyboard ||
+                      PositionX.IsValid && PositionY.IsValid && DispersionPx.IsValid);
     }
 
     partial void OnIsExpandedChanged(bool value)
