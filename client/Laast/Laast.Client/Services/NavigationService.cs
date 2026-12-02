@@ -1,10 +1,10 @@
 using System;
+using System.Threading.Tasks;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Laast.Client.Enums;
 using Laast.Client.Models;
-using Laast.Client.ViewModels;
 using Laast.Client.ViewModels.Commands;
 using Laast.Client.ViewModels.Common;
 using Laast.Client.ViewModels.Settings;
@@ -50,6 +50,12 @@ internal partial class NavigationService : ObservableObject, INavigationService
 
     public bool TryToNavigate(AppPage page, object? parameter = null)
     {
+        if (CurrentPage is { HasUnsavedChanges: true })
+        {
+            _ = NavigateAsync(page, parameter);
+            return false;
+        }
+
         switch (page)
         {
             case AppPage.Pilot:
@@ -81,6 +87,16 @@ internal partial class NavigationService : ObservableObject, INavigationService
         }
 
         return true;
+    }
+
+    private async Task NavigateAsync(AppPage page, object? parameter = null)
+    {
+        if (CurrentPage == null || !await CurrentPage.CanNavigateAwayAsync())
+        {
+            return;
+        }
+
+        TryToNavigate(page, parameter);
     }
 
     private bool CanNavigateToPage(AppPage page)

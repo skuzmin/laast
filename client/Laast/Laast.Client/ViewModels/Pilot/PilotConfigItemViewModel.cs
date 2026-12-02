@@ -44,13 +44,6 @@ public partial class PilotConfigItemViewModel : ObservableObject
         IsValid = true;
     }
 
-    private void OnValueChanged<T>(Field<T> value)
-    {
-        IsValid = ActionType.IsValid && Key.IsValid && IntervalMinMs.IsValid && IntervalMaxMs.IsValid
-                  && (ActionType.Value == PilotActionType.Keyboard ||
-                      PositionX.IsValid && PositionY.IsValid && DispersionPx.IsValid);
-    }
-
     partial void OnIsExpandedChanged(bool value)
     {
         _context.ExpandedChanged();
@@ -80,6 +73,30 @@ public partial class PilotConfigItemViewModel : ObservableObject
 
         IsValid = isPositionValid & isActionKeyValid & isIntervalValid;
         return IsValid;
+    }
+
+    public bool IsDirty()
+    {
+        return ActionType.IsDirty || Key.IsDirty || IntervalMinMs.IsDirty || IntervalMaxMs.IsDirty ||
+               PositionX.IsDirty || PositionY.IsDirty || DispersionPx.IsDirty;
+    }
+
+    public void ResetIsDirty()
+    {
+        ActionType.ResetIsDirty();
+        Key.ResetIsDirty();
+        IntervalMinMs.ResetIsDirty();
+        IntervalMaxMs.ResetIsDirty();
+        PositionX.ResetIsDirty();
+        PositionY.ResetIsDirty();
+        DispersionPx.ResetIsDirty();
+    }
+
+    private void OnValueChanged<T>(Field<T> value)
+    {
+        IsValid = ActionType.IsValid && Key.IsValid && IntervalMinMs.IsValid && IntervalMaxMs.IsValid
+                  && (ActionType.Value == PilotActionType.Keyboard ||
+                      PositionX.IsValid && PositionY.IsValid && DispersionPx.IsValid);
     }
 
     private void OnActionTypeChanged<T>(Field<T> value)

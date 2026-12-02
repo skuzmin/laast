@@ -26,6 +26,8 @@ public partial class Field<T>(T value, bool isRequired = true) : ObservableObjec
         IsValid = Value is not null && (Value is not string s || !string.IsNullOrEmpty(s));
         return IsValid;
     }
+
+    public void ResetIsDirty() => IsDirty = false;
 }
 
 public static class Field

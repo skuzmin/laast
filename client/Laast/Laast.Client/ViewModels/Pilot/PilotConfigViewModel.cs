@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -21,6 +22,8 @@ public partial class PilotConfigViewModel : ViewModelBase
     private bool _isBulkUpdate;
     [ObservableProperty] private Field<string> _name;
     [ObservableProperty] private bool _isListExpanded;
+    private bool _isDirty;
+    public override bool HasUnsavedChanges => _isDirty || Name.IsDirty || Actions.Any(a => a.IsDirty());
 
     public PilotConfigViewModel(
         INavigationService navigationService,
@@ -36,6 +39,7 @@ public partial class PilotConfigViewModel : ViewModelBase
         _confirmationDialogService = confirmationDialogService;
         _itemContext = new PilotConfigItemContext(OnItemExpandedChanged, RemoveAction);
         _isBulkUpdate = false;
+        _isDirty = false;
         Actions = [.. pilotConfiguration.Actions.Select(item => new PilotConfigItemViewModel(item, _itemContext))];
         OnItemExpandedChanged();
     }
@@ -48,6 +52,7 @@ public partial class PilotConfigViewModel : ViewModelBase
     {
         var newAction = PilotConfigItemViewModel.CreateEmpty(_itemContext);
         newAction.IsExpanded = true;
+        _isDirty = true;
         Actions.Add(newAction);
         OnItemExpandedChanged();
     }
@@ -81,6 +86,30 @@ public partial class PilotConfigViewModel : ViewModelBase
         _navigationService.TryToNavigate(AppPage.Pilot);
     }
 
+    public override async Task<bool> CanNavigateAwayAsync()
+    {
+        var result = await _confirmationDialogService.ConfirmAsync(new ConfirmationDialogConfig
+        {
+            Title = "Unsaved changes",
+            Message = "All unsaved changes will be lost.",
+            SubMessage = "Are you sure you want to discard changes?",
+            ConfirmButtonText = "Discard",
+            CancelButtonText = "Cancel"
+        });
+        if (result)
+        {
+            Name.IsDirty = false;
+            _isDirty = false;
+            foreach (var action in Actions)
+            {
+                action.ResetIsDirty();
+            }
+        }
+
+        return result;
+    }
+
+
     private void OnItemExpandedChanged()
     {
         if (_isBulkUpdate)
@@ -104,6 +133,7 @@ public partial class PilotConfigViewModel : ViewModelBase
 
         if (await _confirmationDialogService.ConfirmAsync(dialogConfig))
         {
+            _isDirty = true;
             Actions.Remove(action);
             OnItemExpandedChanged();
         }
