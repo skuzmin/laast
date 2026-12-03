@@ -1,0 +1,10 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Laast.Client.Controls.CoordinatesPickerOverlayWindow">
+    <Border>
+        <StackPanel>
+            <TextBlock Text="Left click: Select point"/>
+            <TextBlock Text="Right click or Esc: Cancel"/>
+        </StackPanel>
+    </Border>
+</Window>

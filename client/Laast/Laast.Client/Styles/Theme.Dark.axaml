@@ -10,6 +10,8 @@
     <SolidColorBrush x:Key="TextSecondary" Color="{StaticResource BlackColor}" />
     <SolidColorBrush x:Key="TextError" Color="{StaticResource RedColor}" />
     <SolidColorBrush x:Key="MainWindowBackground" Color="{StaticResource BlackTransparentColor}" />
+    <SolidColorBrush x:Key="OverlayWindowBackground" Color="{StaticResource BlackTransparentColor}" />
+    <SolidColorBrush x:Key="OverlayWindowInfoBackground" Color="{StaticResource BronzeTransparentColor}" />
 
     <!-- TitleBarUserControl -->
     <SolidColorBrush x:Key="TitleForeground" Color="{StaticResource WhiteColor}" />
