@@ -28,6 +28,7 @@ public partial class PilotConfigViewModel : ViewModelBase
     public PilotConfigViewModel(
         INavigationService navigationService,
         IConfirmationDialogService confirmationDialogService,
+        ICoordinatesPickerService coordinatesPickerService,
         IPilotService pilotService,
         PilotConfiguration? pilotConfiguration = null)
     {
@@ -37,7 +38,10 @@ public partial class PilotConfigViewModel : ViewModelBase
         _navigationService = navigationService;
         _pilotService = pilotService;
         _confirmationDialogService = confirmationDialogService;
-        _itemContext = new PilotConfigItemContext(OnItemExpandedChanged, RemoveAction);
+        _itemContext = new PilotConfigItemContext(
+            SelectClickPosition: coordinatesPickerService.PickCoordinates,
+            ExpandedChanged: OnItemExpandedChanged,
+            RemoveAction: RemoveAction);
         _isBulkUpdate = false;
         _isDirty = false;
         Actions = [.. pilotConfiguration.Actions.Select(item => new PilotConfigItemViewModel(item, _itemContext))];

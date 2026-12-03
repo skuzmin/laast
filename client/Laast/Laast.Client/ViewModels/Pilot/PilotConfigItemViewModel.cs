@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Laast.Client.Enums;
@@ -108,9 +109,14 @@ public partial class PilotConfigItemViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void SelectClickPosition()
+    private async Task SelectClickPosition()
     {
-        // _actions.SelectClickPosition();
+        var result = await _context.SelectClickPosition();
+        if (result is { } p)
+        {
+            PositionX.Value = p.X;
+            PositionY.Value = p.Y;
+        }
     }
 
     [RelayCommand]

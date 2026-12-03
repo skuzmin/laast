@@ -172,7 +172,8 @@
                                                                    Minimum="0"
                                                                    Maximum="1000000000"
                                                                    ShowButtonSpinner="False" />
-                                                    <Button Grid.Column="2" Classes="btn primary">
+                                                    <Button Grid.Column="2" Classes="btn primary"
+                                                            Command="{Binding SelectClickPositionCommand}">
                                                         <Image Source="/Assets/Icons/target.png" />
                                                     </Button>
                                                     <NumericUpDown Grid.Column="3"
