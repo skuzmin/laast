@@ -4,10 +4,12 @@
              x:Class="Laast.Client.Views.Settings.SettingsView"
              x:DataType="settings:SettingsViewModel">
 
-    <Grid RowDefinitions="Auto, *">
+    <Grid RowDefinitions="Auto, *, Auto">
+        <!-- Title -->
         <Border Grid.Row="0" Classes="title-section">
             <TextBlock Classes="page-title">Settings</TextBlock>
         </Border>
+        <!-- Settings -->
         <Border Grid.Row="1" Classes="page-section">
             <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto ,Auto" RowSpacing="12" ColumnSpacing="12">
                 <!-- General -->
@@ -44,12 +46,23 @@
                         </StackPanel>
                     </Grid>
                 </GroupBox>
+                <!-- Hotkeys -->
                 <GroupBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Header="Hotkeys">
-                    <TextBlock Text="Under development!"/>
+                    <TextBlock Text="Under development!" />
                 </GroupBox>
+                <!-- About -->
                 <GroupBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Header="About">
-                    <TextBlock Text="Under development!"/>
+                    <TextBlock Text="Under development!" />
                 </GroupBox>
+            </Grid>
+        </Border>
+        <!-- Button Group -->
+        <Border Grid.Row="2" Classes="page-section">
+            <Grid ColumnDefinitions="Auto, *, Auto">
+                <Button Grid.Column="0" Classes="btn secondary" Command="{Binding OpenConfigFolderCommand}">
+                    Open configuration file location
+                </Button>
+                <Button Grid.Column="2" Classes="btn primary">Save</Button>
             </Grid>
         </Border>
     </Grid>

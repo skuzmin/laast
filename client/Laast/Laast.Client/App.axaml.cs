@@ -49,6 +49,7 @@ public partial class App : Application
         services.AddSingleton<ICoordinatesPickerService, CoordinatesPickerPickerService>();
         services.AddSingleton<IBoardService, BoardService>();
         services.AddSingleton<ITaskRunnerService, TaskRunnerService>();
+        services.AddSingleton<ITopLevelService, TopLevelService>();
         // ViewModels
         services.AddSingleton<MainWindowViewModel>();
         services.AddTransient<PilotViewModel>();
