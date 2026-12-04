@@ -9,7 +9,48 @@
             <TextBlock Classes="page-title">Settings</TextBlock>
         </Border>
         <Border Grid.Row="1" Classes="page-section">
-            <TextBlock Foreground="Red" FontWeight="Bold">Under development!</TextBlock>
+            <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto ,Auto" RowSpacing="12" ColumnSpacing="12">
+                <!-- General -->
+                <GroupBox Grid.Row="0" Grid.Column="0" Header="General">
+                    <Grid RowDefinitions="Auto, Auto, Auto" RowSpacing="8">
+                        <StackPanel Orientation="Horizontal" Grid.Row="0" Spacing="{StaticResource Spacing-2}">
+                            <TextBlock Text="Theme" />
+                            <TextBlock Text="Dark" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Grid.Row="1" Spacing="{StaticResource Spacing-2}">
+                            <TextBlock Text="Language" />
+                            <TextBlock Text="English" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Grid.Row="2" Spacing="{StaticResource Spacing-2}">
+                            <TextBlock Text="Debug" />
+                            <TextBlock Text="Off" />
+                        </StackPanel>
+                    </Grid>
+                </GroupBox>
+                <!-- Board -->
+                <GroupBox Grid.Row="0" Grid.Column="1" Header="Board">
+                    <Grid RowDefinitions="Auto, Auto, Auto" RowSpacing="8">
+                        <StackPanel Orientation="Horizontal" Grid.Row="0" Spacing="{StaticResource Spacing-2}">
+                            <TextBlock Text="Port" />
+                            <TextBlock Text="COM3" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Grid.Row="1" Spacing="{StaticResource Spacing-2}">
+                            <TextBlock Text="Firmware" />
+                            <TextBlock Text="1.0.1" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Grid.Row="2" Spacing="{StaticResource Spacing-2}">
+                            <TextBlock Text="Status" />
+                            <TextBlock Text="Connected" />
+                        </StackPanel>
+                    </Grid>
+                </GroupBox>
+                <GroupBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Header="Hotkeys">
+                    <TextBlock Text="Under development!"/>
+                </GroupBox>
+                <GroupBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Header="About">
+                    <TextBlock Text="Under development!"/>
+                </GroupBox>
+            </Grid>
         </Border>
     </Grid>
 </UserControl>
