@@ -6,5 +6,6 @@ public enum AppPage
     PilotConfig = 150,
     Windows = 200,
     Commands = 300,
+    Bridge = 400,
     Settings = 500
 }

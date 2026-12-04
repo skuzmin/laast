@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bridge="clr-namespace:Laast.Client.ViewModels.Bridge"
+             x:DataType="bridge:BridgeViewModel"
+             x:Class="Laast.Client.Views.Bridge.BridgeView">
+
+    <Grid RowDefinitions="Auto, *">
+        <Border Grid.Row="0" Classes="title-section">
+            <TextBlock Classes="page-title">Bridge</TextBlock>
+        </Border>
+        <Border Grid.Row="1" Classes="page-section">
+            <TextBlock Foreground="Red" FontWeight="Bold">Under development!</TextBlock>
+        </Border>
+    </Grid>
+</UserControl>

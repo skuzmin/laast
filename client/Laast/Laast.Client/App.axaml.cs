@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Laast.Client.Services;
 using Laast.Client.ViewModels;
+using Laast.Client.ViewModels.Bridge;
 using Laast.Client.ViewModels.Commands;
 using Laast.Client.ViewModels.Settings;
 using Laast.Client.ViewModels.Windows;
@@ -50,6 +51,7 @@ public partial class App : Application
         services.AddSingleton<MainWindowViewModel>();
         services.AddTransient<PilotViewModel>();
         services.AddTransient<PilotConfigViewModel>();
+        services.AddTransient<BridgeViewModel>();
         services.AddTransient<WindowsViewModel>();
         services.AddTransient<CommandsViewModel>();
         services.AddTransient<SettingsViewModel>();

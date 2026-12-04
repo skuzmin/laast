@@ -1,8 +1,3 @@
-using System;
-using Avalonia;
-using Avalonia.Input;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using Laast.Client.Controls;
 using Laast.Client.ViewModels;
 using Microsoft.Extensions.Logging;

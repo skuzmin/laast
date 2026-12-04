@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Laast.Client.Enums;
 using Laast.Client.Models;
+using Laast.Client.ViewModels.Bridge;
 using Laast.Client.ViewModels.Commands;
 using Laast.Client.ViewModels.Common;
 using Laast.Client.ViewModels.Settings;
@@ -24,12 +25,14 @@ internal partial class NavigationService : ObservableObject, INavigationService
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPilotActive))]
+    [NotifyPropertyChangedFor(nameof(IsBridgeActive))]
     [NotifyPropertyChangedFor(nameof(IsWindowsActive))]
     [NotifyPropertyChangedFor(nameof(IsCommandsActive))]
     [NotifyPropertyChangedFor(nameof(IsSettingsActive))]
     private ViewModelBase? _currentPage;
 
     public bool IsPilotActive => CurrentPage is PilotViewModel or PilotConfigViewModel;
+    public bool IsBridgeActive => CurrentPage is BridgeViewModel;
     public bool IsWindowsActive => CurrentPage is WindowsViewModel;
     public bool IsCommandsActive => CurrentPage is CommandsViewModel;
     public bool IsSettingsActive => CurrentPage is SettingsViewModel;
@@ -72,6 +75,9 @@ internal partial class NavigationService : ObservableObject, INavigationService
                 }
 
                 break;
+            case AppPage.Bridge:
+                NavigateTo<BridgeViewModel>();
+                break;
             case AppPage.Windows:
                 NavigateTo<WindowsViewModel>();
                 break;
@@ -105,6 +111,7 @@ internal partial class NavigationService : ObservableObject, INavigationService
         {
             AppPage.Pilot => !IsPilotActive,
             AppPage.Settings => !IsSettingsActive,
+            AppPage.Bridge => !IsBridgeActive,
             AppPage.Windows => !IsWindowsActive,
             AppPage.Commands => !IsCommandsActive,
             _ => true
