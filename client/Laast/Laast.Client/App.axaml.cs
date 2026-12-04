@@ -47,6 +47,8 @@ public partial class App : Application
         services.AddSingleton<IAppConfigService, AppConfigService>();
         services.AddSingleton<IConfirmationDialogService, ConfirmationDialogService>();
         services.AddSingleton<ICoordinatesPickerService, CoordinatesPickerPickerService>();
+        services.AddSingleton<IBoardService, BoardService>();
+        services.AddSingleton<ITaskRunnerService, TaskRunnerService>();
         // ViewModels
         services.AddSingleton<MainWindowViewModel>();
         services.AddTransient<PilotViewModel>();
