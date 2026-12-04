@@ -87,6 +87,7 @@ public partial class PilotConfigViewModel : ViewModelBase
         _config.Name = Name.Value;
         _config.Actions = [.. Actions.Select(a => a.GetSaveObj())];
         _pilotService.SaveConfiguration(_config);
+        ResetIsDirty();
         _navigationService.TryToNavigate(AppPage.Pilot);
     }
 
@@ -102,17 +103,21 @@ public partial class PilotConfigViewModel : ViewModelBase
         });
         if (result)
         {
-            Name.IsDirty = false;
-            _isDirty = false;
-            foreach (var action in Actions)
-            {
-                action.ResetIsDirty();
-            }
+            ResetIsDirty();
         }
 
         return result;
     }
 
+    private void ResetIsDirty()
+    {
+        Name.IsDirty = false;
+        _isDirty = false;
+        foreach (var action in Actions)
+        {
+            action.ResetIsDirty();
+        }
+    }
 
     private void OnItemExpandedChanged()
     {

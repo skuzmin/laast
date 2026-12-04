@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="Laast.Client.Controls.CoordinatesPickerOverlayWindow">
+        x:Class="Laast.Client.Controls.CoordinatesPickerOverlayWindow"
+        Title="Coordinates Picker">
     <Border>
         <StackPanel>
             <TextBlock Text="Left click: Select point"/>
