@@ -29,6 +29,7 @@
 
                 <!-- Data Grid -->
                 <DataGrid 
+                    Name="ConfigsGrid"
                     ItemsSource="{Binding Configs}" 
                     IsVisible="{Binding Configs.Count}"
                     LoadingRow="ConfigsGrid_OnLoadingRow">

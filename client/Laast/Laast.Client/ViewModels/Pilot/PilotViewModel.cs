@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -16,6 +17,7 @@ public partial class PilotViewModel : ViewModelBase
     private readonly PilotItemActions _itemActions;
     public INavigationService NavigationService { get; }
     public ObservableCollection<PilotItemViewModel> Configs { get; set; }
+    public event Action? SelectionChanged;
 
     [ObservableProperty] private PilotConfiguration? _selectedPilotConfiguration;
 
@@ -38,6 +40,7 @@ public partial class PilotViewModel : ViewModelBase
         {
             configItem.IsSelected = configItem == config;
         }
+        SelectionChanged?.Invoke();
     }
 
     private void EditConfig(PilotItemViewModel config)
