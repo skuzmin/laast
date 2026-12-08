@@ -33,17 +33,23 @@
                 <GroupBox Grid.Row="0" Grid.Column="1" Header="Board">
                     <Grid RowDefinitions="Auto, Auto, Auto" RowSpacing="8">
                         <StackPanel Orientation="Horizontal" Grid.Row="0" Spacing="{StaticResource Spacing-2}">
-                            <TextBlock Text="Port" />
-                            <TextBlock Text="COM3" />
+                            <TextBlock Classes="text text-primary" Text="Port:" />
+                            <TextBlock Classes="text text-primary" Text="{Binding PortName}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Grid.Row="1" Spacing="{StaticResource Spacing-2}">
-                            <TextBlock Text="Firmware" />
-                            <TextBlock Text="1.0.1" />
+                            <TextBlock Classes="text text-primary" Text="Protocol version:" />
+                            <TextBlock Classes="text text-primary" Text="{Binding ProtocolVersion}" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Grid.Row="2" Spacing="{StaticResource Spacing-2}">
-                            <TextBlock Text="Status" />
-                            <TextBlock Text="Connected" />
+                        <StackPanel Orientation="Horizontal" Grid.Row="2" Spacing="{StaticResource Spacing-2}"
+                                    IsVisible="{Binding IsBoardConnected}">
+                            <TextBlock Classes="text text-primary" Text="Status:" />
+                            <TextBlock Classes="text text-primary" Text="Connected" />
                         </StackPanel>
+                        <Button Grid.Row="2" Classes="btn primary" HorizontalAlignment="Stretch"
+                                Command="{Binding FindAndConnectCommand}"
+                                IsVisible="{Binding !IsBoardConnected}">
+                            Find and Connect
+                        </Button>
                     </Grid>
                 </GroupBox>
                 <!-- Hotkeys -->

@@ -23,7 +23,22 @@
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="TextTrimming" Value="WordEllipsis"></Setter>
     </Style>
-    
+
+    <Style Selector="TextBlock.text">
+        <Setter Property="FontSize" Value="18"></Setter>
+        <Setter Property="TextTrimming" Value="WordEllipsis"></Setter>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"></Setter>
+        <Style Selector="^.text-primary">
+            <Setter Property="FontFamily" Value="{StaticResource FontPrimary}"></Setter>
+        </Style>
+        <Style Selector="^.text-secondary">
+            <Setter Property="FontFamily" Value="{StaticResource FontSecondary}"></Setter>
+        </Style>
+        <Style Selector="^.text-dark">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"></Setter>
+        </Style>
+    </Style>
+
     <!-- No Items Group -->
     <Style Selector="StackPanel.no-items-group">
         <Setter Property="HorizontalAlignment" Value="Center" />
