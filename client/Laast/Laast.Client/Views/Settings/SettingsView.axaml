@@ -11,41 +11,40 @@
         </Border>
         <!-- Settings -->
         <Border Grid.Row="1" Classes="page-section">
-            <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto ,Auto" RowSpacing="12" ColumnSpacing="12">
+            <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto ,Auto" RowSpacing="12" ColumnSpacing="24">
                 <!-- General -->
                 <GroupBox Grid.Row="0" Grid.Column="0" Header="General">
                     <Grid RowDefinitions="Auto, Auto, Auto" RowSpacing="8">
-                        <StackPanel Orientation="Horizontal" Grid.Row="0" Spacing="{StaticResource Spacing-2}">
-                            <TextBlock Text="Theme" />
-                            <TextBlock Text="Dark" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Grid.Row="1" Spacing="{StaticResource Spacing-2}">
-                            <TextBlock Text="Language" />
-                            <TextBlock Text="English" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Grid.Row="2" Spacing="{StaticResource Spacing-2}">
-                            <TextBlock Text="Debug" />
-                            <TextBlock Text="Off" />
-                        </StackPanel>
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                            <TextBlock Grid.Column="0" Classes="text text-primary" Text="Theme:" />
+                            <TextBlock Grid.Column="2" Classes="text text-primary" Text="Dark" />
+                        </Grid>
+                        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
+                            <TextBlock Grid.Column="0" Classes="text text-primary" Text="Language:" />
+                            <TextBlock Grid.Column="2" Classes="text text-primary" Text="English" />
+                        </Grid>
+                        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
+                            <TextBlock Grid.Column="0" Classes="text text-primary" Text="Debug level:" />
+                            <TextBlock Grid.Column="2" Classes="text text-primary" Text="Default" />
+                        </Grid>
                     </Grid>
                 </GroupBox>
                 <!-- Board -->
                 <GroupBox Grid.Row="0" Grid.Column="1" Header="Board">
                     <Grid RowDefinitions="Auto, Auto, Auto" RowSpacing="8">
-                        <StackPanel Orientation="Horizontal" Grid.Row="0" Spacing="{StaticResource Spacing-2}">
-                            <TextBlock Classes="text text-primary" Text="Port:" />
-                            <TextBlock Classes="text text-primary" Text="{Binding PortName}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Grid.Row="1" Spacing="{StaticResource Spacing-2}">
-                            <TextBlock Classes="text text-primary" Text="Protocol version:" />
-                            <TextBlock Classes="text text-primary" Text="{Binding ProtocolVersion}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Grid.Row="2" Spacing="{StaticResource Spacing-2}"
-                                    IsVisible="{Binding IsBoardConnected}">
-                            <TextBlock Classes="text text-primary" Text="Status:" />
-                            <TextBlock Classes="text text-primary" Text="Connected" />
-                        </StackPanel>
-                        <Button Grid.Row="2" Classes="btn primary" HorizontalAlignment="Stretch"
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                            <TextBlock Grid.Column="0" Classes="text text-primary" Text="Port:" />
+                            <TextBlock Grid.Column="2" Classes="text text-primary" Text="{Binding PortName}" />
+                        </Grid>
+                        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
+                            <TextBlock Grid.Column="0" Classes="text text-primary" Text="Protocol version:" />
+                            <TextBlock Grid.Column="2" Classes="text text-primary" Text="{Binding ProtocolVersion}" />
+                        </Grid>
+                        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding IsBoardConnected}">
+                            <TextBlock Grid.Column="0" Classes="text text-primary" Text="Status:" />
+                            <TextBlock Grid.Column="2" Classes="text text-primary" Text="Connected" />
+                        </Grid>
+                        <Button Grid.Row="2" Classes="btn primary sm" HorizontalAlignment="Stretch"
                                 Command="{Binding FindAndConnectCommand}"
                                 IsVisible="{Binding !IsBoardConnected}">
                             Find and Connect
@@ -54,11 +53,11 @@
                 </GroupBox>
                 <!-- Hotkeys -->
                 <GroupBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Header="Hotkeys">
-                    <TextBlock Text="Under development!" />
+                    <TextBlock Foreground="White" FontSize="18" Text="Under development!" />
                 </GroupBox>
                 <!-- About -->
                 <GroupBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Header="About">
-                    <TextBlock Text="Under development!" />
+                    <TextBlock Foreground="White" FontSize="18" Text="Under development!" />
                 </GroupBox>
             </Grid>
         </Border>

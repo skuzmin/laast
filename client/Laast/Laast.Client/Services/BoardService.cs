@@ -14,7 +14,7 @@ public class BoardService : IBoardService, IDisposable
 {
     public BoardsStatus Status { get; private set; } = BoardsStatus.NotFound;
     public event Action? StatusChanged;
-    public string Port => _serialPort is null ? "N/A" : _serialPort.PortName;
+    public string Port => _serialPort?.PortName ?? "N/A";
     private volatile SerialPort? _serialPort;
     private readonly ILogger _logger;
     private readonly CancellationTokenSource _cts = new();
@@ -22,19 +22,18 @@ public class BoardService : IBoardService, IDisposable
     public BoardService(ILogger logger)
     {
         _logger = logger;
-        FindAndConnect();
+        _ = Task.Run(FindAndConnect);
     }
 
     public void FindAndConnect()
     {
         var ports = GetPorts();
-
         foreach (var p in ports)
         {
-            Console.WriteLine($"Detected port: {p}");
+            SerialPort? port = null;
             try
             {
-                var port = Connect(p);
+                port = Connect(p);
                 if (IsReplyValid(port.ReadLine()))
                 {
                     _serialPort = port;
@@ -43,13 +42,13 @@ public class BoardService : IBoardService, IDisposable
                     _ = Task.Run(() => PortsWatcher(_serialPort, _cts.Token));
                     return;
                 }
-
-                port.Dispose();
             }
             catch (Exception e)
             {
                 Console.WriteLine(e);
             }
+
+            port?.Dispose();
         }
     }
 
