@@ -10,7 +10,11 @@
         <Setter Property="BorderThickness" Value="{StaticResource Border-2}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Padding" Value="{StaticResource PaddingComboBox}" />
 
+        <Style Selector="^.combobox-small">
+            <Setter Property="Padding" Value="{StaticResource PaddingComboBoxSmall}" />
+        </Style>
         <Style
             Selector="^:pressed:focus /template/ TextBlock#PlaceholderTextBlock, 
                       ^:pressed:focus /template/ ContentControl#ContentPresenter TextBlock">

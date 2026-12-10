@@ -24,8 +24,23 @@
                             <TextBlock Grid.Column="2" Classes="text text-primary" Text="English" />
                         </Grid>
                         <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
-                            <TextBlock Grid.Column="0" Classes="text text-primary" Text="Debug level:" />
-                            <TextBlock Grid.Column="2" Classes="text text-primary" Text="Default" />
+                            <TextBlock Grid.Column="0" VerticalAlignment="Center" Classes="text text-primary"
+                                       Text="Debug level:" />
+                            <ComboBox Grid.Column="2"
+                                      Classes="combobox-small"
+                                      PlaceholderText="Debug Level"
+                                      Classes.error="{Binding !DebugLevel.IsValid}"
+                                      ItemsSource="{Binding DebugLevels}"
+                                      SelectedValueBinding="{Binding }"
+                                      SelectedValue="{Binding DebugLevel.Value }">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="settings:SettingsViewModel">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding DebugLevel.Value}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                         </Grid>
                     </Grid>
                 </GroupBox>
@@ -67,7 +82,7 @@
                 <Button Grid.Column="0" Classes="btn secondary" Command="{Binding OpenConfigFolderCommand}">
                     Open configuration file location
                 </Button>
-                <Button Grid.Column="2" Classes="btn primary">Save</Button>
+                <Button Grid.Column="2" Classes="btn primary" Command="{Binding SaveCommand}">Save</Button>
             </Grid>
         </Border>
     </Grid>

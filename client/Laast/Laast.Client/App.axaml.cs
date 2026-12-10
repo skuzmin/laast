@@ -31,6 +31,8 @@ public partial class App : Application
         ConfigureServices(serviceCollection);
         var services = serviceCollection.BuildServiceProvider();
         services.GetRequiredService<IAppConfigService>().InitConfig();
+        services.GetRequiredService<ILogger>().LogInformation("======= App Start =======");
+        services.GetRequiredService<ISettingsService>().ApplySettings();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = services.GetRequiredService<MainWindow>();
@@ -46,6 +48,7 @@ public partial class App : Application
         services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<ILogger, AppLogger>();
         services.AddSingleton<IPilotService, PilotService>();
+        services.AddSingleton<ISettingsService, SettingsService>();
         services.AddSingleton<IAppConfigService, AppConfigService>();
         services.AddSingleton<IConfirmationDialogService, ConfirmationDialogService>();
         services.AddSingleton<ICoordinatesPickerService, CoordinatesPickerPickerService>();

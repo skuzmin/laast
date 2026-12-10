@@ -18,6 +18,7 @@
     <Thickness x:Key="PaddingScrollBar">4</Thickness>
     <Thickness x:Key="PaddingTextBox">12, 4</Thickness>
     <Thickness x:Key="PaddingComboBox">12, 4</Thickness>
+    <Thickness x:Key="PaddingComboBoxSmall">12, 0</Thickness>
     <Thickness x:Key="PaddingAutoCompleteBox">12, 4</Thickness>
     <Thickness x:Key="PaddingConfirmationDialog">12</Thickness>
     <Thickness x:Key="PaddingCoordinatesPickerOverlayWindowInfo">20, 12</Thickness>

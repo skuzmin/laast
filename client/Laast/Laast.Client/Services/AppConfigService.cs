@@ -42,22 +42,11 @@ public class AppConfigService : IAppConfigService
             SaveConfig();
             _logger.LogError("Error during ConfigurationService Init: {Message}", ex.Message);
         }
-
-        ValidateSettingsConfig();
-        SetDebugLevel();
     }
 
     public void SaveConfig()
     {
         var json = JsonSerializer.Serialize(Configuration, _jsonOptions);
         File.WriteAllText(Constants.ConfigFilePath, json);
-    }
-
-    private void SetDebugLevel()
-    {
-    }
-
-    private void ValidateSettingsConfig()
-    {
     }
 }

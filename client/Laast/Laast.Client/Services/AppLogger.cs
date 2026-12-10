@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -41,7 +42,7 @@ public class AppLogger : ILogger
             logBuilder.Append($"{scopePath} | ");
         }
 
-        logBuilder.Append($"DateTime: {DateTime.Now:yyyy-MM-dd HH:mm:ss} | ");
+        logBuilder.Append(CultureInfo.InvariantCulture, $"DateTime: {DateTime.Now:yyyy-MM-dd HH:mm:ss} | ");
         logBuilder.Append($"Message: {message} ");
         lock (Lock)
         {
@@ -51,7 +52,7 @@ public class AppLogger : ILogger
 
     public bool IsEnabled(LogLevel logLevel)
     {
-        return logLevel >= _minimalLogLevel;
+        return logLevel != LogLevel.None && logLevel >= _minimalLogLevel;
     }
 
     public IDisposable BeginScope<TState>(TState state) where TState : notnull
@@ -61,11 +62,9 @@ public class AppLogger : ILogger
         return new LogScope();
     }
 
-    public void SetDebugLevel(string debugLevel)
+    public void SetDebugLevel(LogLevel debugLevel)
     {
-        _minimalLogLevel = debugLevel == Constants.DebugLevel.Detailed
-            ? LogLevel.Trace
-            : LogLevel.Warning;
+        _minimalLogLevel = debugLevel;
     }
 
     private class LogScope : IDisposable

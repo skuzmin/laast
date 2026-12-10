@@ -28,7 +28,7 @@ internal partial class NavigationService : ObservableObject, INavigationService
     [NotifyPropertyChangedFor(nameof(IsWindowsActive))]
     [NotifyPropertyChangedFor(nameof(IsCommandsActive))]
     [NotifyPropertyChangedFor(nameof(IsSettingsActive))]
-    private ViewModelBase? _currentPage;
+    public partial ViewModelBase? CurrentPage { get; private set; }
 
     public bool IsPilotActive => CurrentPage is PilotViewModel or PilotConfigViewModel;
     public bool IsBridgeActive => CurrentPage is BridgeViewModel;
