@@ -5,9 +5,13 @@ namespace Laast.Client.Views;
 
 public partial class MainWindow : AppWindow
 {
-    public MainWindow(MainWindowViewModel vm)
+    public MainWindow()
     {
         InitializeComponent();
+    }
+
+    public MainWindow(MainWindowViewModel vm) : this()
+    {
         DataContext = vm;
     }
 }
