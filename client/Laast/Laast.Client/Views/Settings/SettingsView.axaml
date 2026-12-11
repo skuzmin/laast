@@ -82,7 +82,6 @@
                 <Button Grid.Column="0" Classes="btn secondary" Command="{Binding OpenConfigFolderCommand}">
                     Open configuration file location
                 </Button>
-                <Button Grid.Column="2" Classes="btn primary" Command="{Binding SaveCommand}">Save</Button>
             </Grid>
         </Border>
     </Grid>

@@ -35,7 +35,13 @@ public partial class App : Application
         services.GetRequiredService<ISettingsService>().ApplySettings();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = services.GetRequiredService<MainWindow>();
+            var mainWindow = services.GetRequiredService<MainWindow>();
+            mainWindow.Opened += (_, _) =>
+            {
+                services.GetRequiredService<IBoardService>().InitBoard();
+            };
+
+            desktop.MainWindow = mainWindow;
             desktop.Exit += (_, _) => services.Dispose();
         }
 

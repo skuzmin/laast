@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Laast.Client.Enums;
+using Laast.Client.Models;
 using Laast.ProtocolGenerator.Generated;
 using Microsoft.Extensions.Logging;
 
@@ -17,15 +18,30 @@ public class BoardService : IBoardService, IDisposable
     public string Port => _serialPort?.PortName ?? "N/A";
     private volatile SerialPort? _serialPort;
     private readonly ILogger _logger;
+    private readonly IConfirmationDialogService _confirmationDialogService;
     private readonly CancellationTokenSource _cts = new();
 
-    public BoardService(ILogger logger)
+    public BoardService(ILogger logger, IConfirmationDialogService confirmationDialogService)
     {
         _logger = logger;
-        _ = Task.Run(FindAndConnect);
+        _confirmationDialogService = confirmationDialogService;
     }
 
-    public void FindAndConnect()
+    public void InitBoard()
+    {
+        if (!TryFindAndConnect())
+        {
+            _confirmationDialogService.ConfirmAsync(new ConfirmationDialogConfig
+            {
+                Title = "Board not detected",
+                Message = "Connect the board to the PC",
+                SubMessage = "After that to to [Settings] => [Find and Connect]",
+                CancelButtonText = "OK"
+            });
+        }
+    }
+
+    public bool TryFindAndConnect()
     {
         var ports = GetPorts();
         foreach (var p in ports)
@@ -40,7 +56,7 @@ public class BoardService : IBoardService, IDisposable
                     Status = BoardsStatus.Connected;
                     StatusChanged?.Invoke();
                     _ = Task.Run(() => PortsWatcher(_serialPort, _cts.Token));
-                    return;
+                    return true;
                 }
             }
             catch (Exception e)
@@ -50,6 +66,8 @@ public class BoardService : IBoardService, IDisposable
 
             port?.Dispose();
         }
+
+        return false;
     }
 
     public void SendCommand()

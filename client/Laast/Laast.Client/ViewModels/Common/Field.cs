@@ -5,9 +5,10 @@ namespace Laast.Client.ViewModels.Common;
 
 public partial class Field<T>(T value, bool isRequired = true) : ObservableObject
 {
-    [ObservableProperty] private T _value = value;
-    [ObservableProperty] private bool _isDirty;
-    [ObservableProperty] private bool _isValid = true;
+    [ObservableProperty] public partial T Value { get; set; } = value;
+    [ObservableProperty] public partial bool IsDirty { get; set; }
+    [ObservableProperty] public partial bool IsValid { get; private set; } = true;
+
     public event Action<Field<T>>? ValueChanged;
 
     partial void OnValueChanged(T value)

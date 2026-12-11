@@ -8,6 +8,7 @@ public interface IBoardService
     BoardsStatus Status { get; }
     string Port { get; }
     event Action? StatusChanged;
-    void FindAndConnect();
+    bool TryFindAndConnect();
+    void InitBoard();
     void SendCommand();
 }

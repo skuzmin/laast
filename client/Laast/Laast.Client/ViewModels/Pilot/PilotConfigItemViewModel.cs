@@ -18,9 +18,8 @@ public partial class PilotConfigItemViewModel : ObservableObject
     public Field<int?> IntervalMaxMs { get; }
     public string Description { get; set; }
     private readonly PilotConfigItemContext _context;
-
-    [ObservableProperty] private bool _isExpanded;
-    [ObservableProperty] private bool _isValid;
+    [ObservableProperty] public partial bool IsExpanded { get; set; }
+    [ObservableProperty] public partial bool IsValid { get; private set; }
 
     public PilotConfigItemViewModel(PilotAction model, PilotConfigItemContext context)
     {
