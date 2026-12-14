@@ -141,7 +141,7 @@ public class BoardService : IBoardService, IDisposable
         {
             while (!ct.IsCancellationRequested)
             {
-                if (!SerialPort.GetPortNames().Contains(port.PortName, StringComparer.OrdinalIgnoreCase))
+                if (!IsPortAlive(port))
                 {
                     Status = BoardsStatus.NotFound;
                     try
@@ -166,6 +166,26 @@ public class BoardService : IBoardService, IDisposable
         }
         catch
         {
+        }
+    }
+
+    private static bool IsPortAlive(SerialPort port)
+    {
+        try
+        {
+            if (!port.IsOpen)
+            {
+                return false;
+            }
+
+            _ = port.BytesToRead;
+
+            return OperatingSystem.IsWindows() ||
+                   SerialPort.GetPortNames().Contains(port.PortName, StringComparer.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
         }
     }
 

@@ -22,7 +22,7 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable
     private readonly SettingsConfiguration _config;
     [ObservableProperty] public partial bool IsBoardConnected { get; set; }
     [ObservableProperty] public partial string? PortName { get; set; }
-    public Field<string> DebugLevel { get; }
+    public Field<string?> DebugLevel { get; }
     public string ProtocolVersion { get; init; } = LaastProtocol.Commands.PROTOCOL_VERSION;
     public IReadOnlyList<string> DebugLevels { get; private set; }
 
@@ -36,13 +36,18 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable
         _config = settingsService.Configuration;
         _boardService.StatusChanged += UpdateBoardStatus;
         DebugLevels = settingsService.DebugLevels;
-        DebugLevel = Field.Create(_config.GeneralConfiguration.DebugLevel);
+        DebugLevel = Field.Create(_config.GeneralConfiguration.DebugLevel)!;
         DebugLevel.ValueChanged += OnValueChanged;
         UpdateBoardStatus();
     }
 
-    private void OnValueChanged(Field<string> obj)
+    private void OnValueChanged(Field<string?> obj)
     {
+        if (obj.Value is null)
+        {
+            return;
+        }
+
         _logger.LogInformation("Debug level changed to: {Level}", obj.Value);
         Save();
     }
@@ -61,7 +66,7 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable
 
     private void Save()
     {
-        _config.GeneralConfiguration.DebugLevel = DebugLevel.Value;
+        _config.GeneralConfiguration.DebugLevel = DebugLevel.Value!;
         _settingsService.SaveConfiguration(_config);
     }
 
