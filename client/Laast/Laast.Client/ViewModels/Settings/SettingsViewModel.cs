@@ -43,11 +43,6 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable
 
     private void OnValueChanged(Field<string?> obj)
     {
-        if (obj.Value is null)
-        {
-            return;
-        }
-
         _logger.LogInformation("Debug level changed to: {Level}", obj.Value);
         Save();
     }

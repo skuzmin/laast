@@ -31,8 +31,7 @@
                                       PlaceholderText="Debug Level"
                                       Classes.error="{Binding !DebugLevel.IsValid}"
                                       ItemsSource="{Binding DebugLevels}"
-                                      SelectedValueBinding="{Binding }"
-                                      SelectedValue="{Binding DebugLevel.Value }">
+                                      SelectedItem="{Binding DebugLevel.Value, Mode=TwoWay}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="settings:SettingsViewModel">
                                         <StackPanel>
