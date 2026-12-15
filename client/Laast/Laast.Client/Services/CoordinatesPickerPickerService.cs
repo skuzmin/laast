@@ -26,6 +26,7 @@ public class CoordinatesPickerPickerService : ICoordinatesPickerService
         }
         finally
         {
+            owner.WindowState = WindowState.Normal;
             owner.Show();
             overlay.Close();
             owner.Activate();
