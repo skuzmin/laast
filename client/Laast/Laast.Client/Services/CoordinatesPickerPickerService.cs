@@ -26,8 +26,8 @@ public class CoordinatesPickerPickerService : ICoordinatesPickerService
         }
         finally
         {
-            overlay.Close();
             owner.Show();
+            overlay.Close();
             owner.Activate();
         }
     }
