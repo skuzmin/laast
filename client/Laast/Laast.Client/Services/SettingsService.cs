@@ -22,6 +22,7 @@ public class SettingsService : ISettingsService
     public void ApplySettings()
     {
         SetDebugLevel(Configuration.GeneralConfiguration.DebugLevel);
+        _logger.LogInformation("Settings applied");
     }
 
     public void SaveConfiguration(SettingsConfiguration configuration)
@@ -29,6 +30,7 @@ public class SettingsService : ISettingsService
         _appConfigService.Configuration.SettingsConfiguration = configuration;
         _appConfigService.SaveConfig();
         SetDebugLevel(configuration.GeneralConfiguration.DebugLevel);
+        _logger.LogInformation("Settings configuration has been saved");
     }
 
     private void SetDebugLevel(string debugLevel)

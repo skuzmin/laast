@@ -29,13 +29,14 @@ public class BoardService : IBoardService, IDisposable
 
     public void InitBoard()
     {
+        _logger.LogInformation("Board Init");
         if (!TryFindAndConnect())
         {
             _confirmationDialogService.ConfirmAsync(new ConfirmationDialogConfig
             {
                 Title = "Board not detected",
                 Message = "Connect the board to the PC",
-                SubMessage = "After that to to [Settings] => [Find and Connect]",
+                SubMessage = "After that: [Settings] => [Find and Connect]",
                 CancelButtonText = "OK"
             });
         }
@@ -49,6 +50,7 @@ public class BoardService : IBoardService, IDisposable
             SerialPort? port = null;
             try
             {
+                _logger.LogInformation("Connect to the port: {Port}", p);
                 port = Connect(p);
                 if (IsReplyValid(port.ReadLine()))
                 {
@@ -61,7 +63,7 @@ public class BoardService : IBoardService, IDisposable
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                _logger.LogError(e, "Error connection to the port: {Port}", p);
             }
 
             port?.Dispose();
@@ -98,7 +100,7 @@ public class BoardService : IBoardService, IDisposable
         }
     }
 
-    private bool IsReplyValid(string reply)
+    private static bool IsReplyValid(string reply)
     {
         if (string.IsNullOrEmpty(reply))
         {
@@ -137,6 +139,7 @@ public class BoardService : IBoardService, IDisposable
 
     private async Task PortsWatcher(SerialPort port, CancellationToken ct)
     {
+        _logger.LogInformation("Start Port Watcher");
         try
         {
             while (!ct.IsCancellationRequested)
@@ -148,8 +151,9 @@ public class BoardService : IBoardService, IDisposable
                     {
                         port.Dispose();
                     }
-                    catch
+                    catch (Exception e)
                     {
+                        _logger.LogWarning(e, "Port dispose failed (device likely unplugged)");
                     }
 
                     if (ReferenceEquals(port, _serialPort))
@@ -164,8 +168,13 @@ public class BoardService : IBoardService, IDisposable
                 await Task.Delay(500, ct);
             }
         }
-        catch
+        catch (OperationCanceledException)
         {
+            _logger.LogInformation("Port Watcher has been stopped");
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Port Watcher error");
         }
     }
 

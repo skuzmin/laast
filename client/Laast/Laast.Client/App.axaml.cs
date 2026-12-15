@@ -17,7 +17,7 @@ using PilotViewModel = Laast.Client.ViewModels.Pilot.PilotViewModel;
 
 namespace Laast.Client;
 
-public partial class App : Application
+public class App : Application
 {
     public override void Initialize()
     {
@@ -36,10 +36,14 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var mainWindow = services.GetRequiredService<MainWindow>();
-            mainWindow.Opened += (_, _) =>
+
+            void OnOpened(object? s, EventArgs e)
             {
+                mainWindow.Opened -= OnOpened;
                 services.GetRequiredService<IBoardService>().InitBoard();
-            };
+            }
+
+            mainWindow.Opened += OnOpened;
 
             desktop.MainWindow = mainWindow;
             desktop.Exit += (_, _) => services.Dispose();
@@ -47,6 +51,7 @@ public partial class App : Application
 
         base.OnFrameworkInitializationCompleted();
     }
+
 
     private static void ConfigureServices(IServiceCollection services)
     {
