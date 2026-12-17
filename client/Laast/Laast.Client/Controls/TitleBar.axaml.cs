@@ -45,12 +45,17 @@ public partial class TitleBar : UserControl
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
             Host?.BeginMoveDrag(e);
+        }
     }
 
     private void Minimize_Click(object? sender, RoutedEventArgs e)
     {
-        if (Host is { } w) w.WindowState = WindowState.Minimized;
+        if (Host is { } w)
+        {
+            w.WindowState = WindowState.Minimized;
+        }
     }
 
     private void Close_Click(object? sender, RoutedEventArgs e) => Host?.Close();
