@@ -15,6 +15,10 @@
         <Setter Property="Padding" Value="{StaticResource PaddingPageSection}"></Setter>
     </Style>
 
+    <Style Selector="GroupBox">
+        <Setter Property="Padding" Value="{StaticResource PaddingGroupBox}" />
+    </Style>
+
     <!-- Typography -->
     <Style Selector="TextBlock.page-title">
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"></Setter>
@@ -28,6 +32,7 @@
         <Setter Property="FontSize" Value="18"></Setter>
         <Setter Property="TextTrimming" Value="WordEllipsis"></Setter>
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"></Setter>
+        <Setter Property="VerticalAlignment" Value="Center" />
         <Style Selector="^.text-primary">
             <Setter Property="FontFamily" Value="{StaticResource FontPrimary}"></Setter>
         </Style>

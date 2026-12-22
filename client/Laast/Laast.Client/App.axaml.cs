@@ -41,6 +41,10 @@ public class App : Application
             {
                 mainWindow.Opened -= OnOpened;
                 services.GetRequiredService<IBoardService>().InitBoard();
+                if (OperatingSystem.IsWindows())
+                {
+                    services.GetRequiredService<HotkeysService>().Register(mainWindow);
+                }
             }
 
             mainWindow.Opened += OnOpened;
@@ -66,6 +70,11 @@ public class App : Application
         services.AddSingleton<IBoardService, BoardService>();
         services.AddSingleton<ITaskRunnerService, TaskRunnerService>();
         services.AddSingleton<ITopLevelService, TopLevelService>();
+        if (OperatingSystem.IsWindows())
+        {
+            services.AddSingleton<HotkeysService>();
+        }
+
         // ViewModels
         services.AddSingleton<MainWindowViewModel>();
         services.AddTransient<PilotViewModel>();
