@@ -35,21 +35,7 @@ public class App : Application
         services.GetRequiredService<ISettingsService>().ApplySettings();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var mainWindow = services.GetRequiredService<MainWindow>();
-
-            void OnOpened(object? s, EventArgs e)
-            {
-                mainWindow.Opened -= OnOpened;
-                services.GetRequiredService<IBoardService>().InitBoard();
-                if (OperatingSystem.IsWindows())
-                {
-                    services.GetRequiredService<HotkeysService>().Register(mainWindow);
-                }
-            }
-
-            mainWindow.Opened += OnOpened;
-
-            desktop.MainWindow = mainWindow;
+            desktop.MainWindow = services.GetRequiredService<MainWindow>();
             desktop.Exit += (_, _) => services.Dispose();
         }
 
@@ -72,7 +58,8 @@ public class App : Application
         services.AddSingleton<ITopLevelService, TopLevelService>();
         if (OperatingSystem.IsWindows())
         {
-            services.AddSingleton<HotkeysService>();
+            services.AddSingleton<IHotkeyService, HotkeyService>();
+            services.AddSingleton<IHotkeyBinding, HotkeyBindings>();
         }
 
         // ViewModels
