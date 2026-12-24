@@ -3,10 +3,10 @@ using System;
 namespace Laast.Client.Enums;
 
 [Flags]
-public enum HotkeyModifiers : uint
+public enum HotkeyModifiers
 {
-    Alt = 0x1,
-    Control = 0x2,
-    Shift = 0x4,
-    Win = 0x8
+    Alt = 1,
+    Control = 2,
+    Shift = 4,
+    Meta = 8
 }

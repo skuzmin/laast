@@ -58,9 +58,14 @@ public class App : Application
         services.AddSingleton<ITopLevelService, TopLevelService>();
         if (OperatingSystem.IsWindows())
         {
-            services.AddSingleton<IHotkeyService, HotkeyService>();
-            services.AddSingleton<IHotkeyBinding, HotkeyBindings>();
+            services.AddSingleton<IHotkeyService, WindowsHotkeyService>();
         }
+        else if (OperatingSystem.IsMacOS())
+        {
+            services.AddSingleton<IHotkeyService, MacHotkeyService>();
+        }
+
+        services.AddSingleton<IHotkeyBinding, HotkeyBindings>();
 
         // ViewModels
         services.AddSingleton<MainWindowViewModel>();

@@ -6,5 +6,5 @@ namespace Laast.Client.Services;
 
 public interface IHotkeyService : IDisposable
 {
-    void Register(Window window, HotkeyModifiers mod, uint key, Action action);
+    void Register(Window window, HotkeyModifiers mod, HotkeyButton key, Action action);
 }

@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 namespace Laast.Client.Services;
 
 [SupportedOSPlatform("windows")]
-public sealed class HotkeyService(ILogger logger) : IHotkeyService
+public sealed class WindowsHotkeyService(ILogger logger) : IHotkeyService
 {
     private const uint ModNoRepeat = 0x4000;
     private const uint WmHotkey = 0x0312;
@@ -25,7 +25,7 @@ public sealed class HotkeyService(ILogger logger) : IHotkeyService
     private IntPtr _handle;
     private int _nextId;
 
-    public void Register(Window window, HotkeyModifiers mod, uint key, Action action)
+    public void Register(Window window, HotkeyModifiers mod, HotkeyButton key, Action action)
     {
         if (_window is null)
         {
@@ -42,7 +42,7 @@ public sealed class HotkeyService(ILogger logger) : IHotkeyService
 
         _nextId++;
 
-        if (!RegisterHotKey(_handle, _nextId, (uint)mod | ModNoRepeat, key))
+        if (!RegisterHotKey(_handle, _nextId, GetModifier(mod), GetKey(key)))
         {
             logger.LogError("HotKeys: registration {Id} failed, error {Error}", _nextId, Marshal.GetLastWin32Error());
             return;
@@ -51,6 +51,28 @@ public sealed class HotkeyService(ILogger logger) : IHotkeyService
         _actions[_nextId] = action;
     }
 
+    private static uint GetModifier(HotkeyModifiers mod)
+    {
+        var result = ModNoRepeat;
+        if (mod.HasFlag(HotkeyModifiers.Meta)) result |= 0x8;
+        if (mod.HasFlag(HotkeyModifiers.Shift)) result |= 0x4;
+        if (mod.HasFlag(HotkeyModifiers.Alt)) result |= 0x1;
+        if (mod.HasFlag(HotkeyModifiers.Control)) result |= 0x2;
+        return result;
+    }
+
+    private static uint GetKey(HotkeyButton key)
+    {
+        return key switch
+        {
+            HotkeyButton.F1 => 0x70,
+            HotkeyButton.F2 => 0x71,
+            HotkeyButton.F3 => 0x72,
+            HotkeyButton.F4 => 0x73,
+            HotkeyButton.F12 => 0x7B,
+            _ => throw new ArgumentOutOfRangeException(nameof(key), key, null)
+        };
+    }
 
     private IntPtr WndProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {

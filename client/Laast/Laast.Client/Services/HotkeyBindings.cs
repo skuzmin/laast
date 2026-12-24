@@ -11,15 +11,15 @@ public sealed class HotkeyBindings(IHotkeyService hotkey, ILogger logger) : IHot
     {
         const HotkeyModifiers mods = HotkeyModifiers.Control | HotkeyModifiers.Alt;
 
-        void Add(uint key, Action action)
+        void Add(HotkeyButton key, Action action)
         {
             hotkey.Register(window, mods, key, action);
         }
 
-        Add(Constants.Hotkeys.KeyF1, () => logger.LogInformation("HOT KEY FOR PILOT"));
-        Add(Constants.Hotkeys.KeyF2, () => logger.LogInformation("HOT KEY FOR BRIDGE"));
-        Add(Constants.Hotkeys.KeyF3, () => logger.LogInformation("HOT KEY FOR WINDOWS"));
-        Add(Constants.Hotkeys.KeyF4, () => logger.LogInformation("HOT KEY FOR COMMAND"));
-        Add(Constants.Hotkeys.KeyF12, () => logger.LogInformation("HOT KEY FOR STOP ALL"));
+        Add(HotkeyButton.F1, () => logger.LogInformation("HOT KEY FOR PILOT"));
+        Add(HotkeyButton.F2, () => logger.LogInformation("HOT KEY FOR BRIDGE"));
+        Add(HotkeyButton.F3, () => logger.LogInformation("HOT KEY FOR WINDOWS"));
+        Add(HotkeyButton.F4, () => logger.LogInformation("HOT KEY FOR COMMAND"));
+        Add(HotkeyButton.F12, () => logger.LogInformation("HOT KEY FOR STOP ALL"));
     }
 }
