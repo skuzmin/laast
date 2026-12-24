@@ -106,4 +106,9 @@
     
     <!-- Confirmation Dialog -->
     <SolidColorBrush x:Key="ConfirmationDialogBorderBrush" Color="{StaticResource WhiteColor}" />
+    
+    <!-- Checkbox -->
+    <SolidColorBrush x:Key="CheckboxCheckedBackground" Color="{StaticResource BronzeColor}" />
+    <SolidColorBrush x:Key="CheckboxCheckedBorderBrush" Color="{StaticResource BronzeLightColor}" />
+    <SolidColorBrush x:Key="CheckboxGlyph" Color="{StaticResource BlackColor}" />
 </ResourceDictionary>

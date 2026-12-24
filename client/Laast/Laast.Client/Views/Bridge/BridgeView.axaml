@@ -9,7 +9,14 @@
             <TextBlock Classes="page-title">Bridge</TextBlock>
         </Border>
         <Border Grid.Row="1" Classes="page-section">
-            <TextBlock Foreground="Red" FontWeight="Bold">Under development!</TextBlock>
+            <StackPanel Spacing="{StaticResource Spacing-2}" VerticalAlignment="Top">
+                <GroupBox Header="Mouse">
+                    <CheckBox>Intercept Buttons: LMB, RMB, MMB, M4(Back), M5(Forward)</CheckBox>
+                </GroupBox>
+                <GroupBox Header="Keyboard">
+                    <CheckBox>Intercept Keys: a-z, 0-9, F1-F12, Modifiers(alt, shift, ctrl), Special(TAB, HOME, ESC, etc)</CheckBox>
+                </GroupBox>
+            </StackPanel>
         </Border>
     </Grid>
 </UserControl>
