@@ -39,8 +39,19 @@ void keyboard_task(void)
   {
   case PRESS:
   {
-    uint8_t keys[6] = { keycode, 0, 0, 0, 0, 0 };
-    tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, keys);
+    uint8_t modifier = 0;
+    uint8_t keys[6] = {0};
+
+    if (keycode >= HID_KEY_CONTROL_LEFT && keycode <= HID_KEY_GUI_RIGHT)
+    {
+      modifier = 1 << (keycode - HID_KEY_CONTROL_LEFT);
+    }
+    else
+    {
+      keys[0] = keycode;
+    }
+    
+    tud_hid_keyboard_report(REPORT_ID_KEYBOARD, modifier, keys);
     release_at = now_ms() + PRESS_MS;
     state = RELEASE;
     break;

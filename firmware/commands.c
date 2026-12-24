@@ -103,6 +103,10 @@ static void handle_key(const char *name)
       {KEY_DOWN, HID_KEY_ARROW_DOWN},
       {KEY_LEFT, HID_KEY_ARROW_LEFT},
       {KEY_RIGHT, HID_KEY_ARROW_RIGHT},
+      {KEY_CTRL, HID_KEY_CONTROL_LEFT},
+      {KEY_SHIFT, HID_KEY_SHIFT_LEFT},
+      {KEY_ALT, HID_KEY_ALT_LEFT},
+      {KEY_WIN, HID_KEY_GUI_LEFT},
   };
 
   if (!name)

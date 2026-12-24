@@ -1,6 +1,6 @@
 #pragma once
 
-#define PROTOCOL_VERSION  "1"
+#define PROTOCOL_VERSION  "2"
 
 #define CMD_VERSION  "VERSION"
 #define CMD_HELLO    "HELLO"
@@ -43,3 +43,7 @@
 #define KEY_DOWN       "DOWN"
 #define KEY_LEFT       "LEFT"
 #define KEY_RIGHT      "RIGHT"
+#define KEY_CTRL       "CTRL"
+#define KEY_SHIFT      "SHIFT"
+#define KEY_ALT        "ALT"
+#define KEY_WIN        "WIN"
