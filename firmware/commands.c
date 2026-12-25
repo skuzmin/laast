@@ -7,10 +7,22 @@
 #include "messages.h"
 
 static bool session = false;
+static bool release_needed = false;
 
 void commands_reset_session(void)
 {
   session = false;
+  release_needed = true;
+}
+
+void commands_task(void)
+{
+  if (release_needed)
+  {
+    release_needed = false;
+    keyboard_release_all();
+    mouse_release_all();
+  }
 }
 
 static void reply(const char *text)
@@ -18,6 +30,29 @@ static void reply(const char *text)
   tud_cdc_write_str(text);
   tud_cdc_write_str("\n");
   tud_cdc_write_flush();
+}
+
+static void send_button(uint8_t button, const char *arg)
+{
+  if (!arg)
+  {
+    mouse_click(button);
+  }
+  else if (strcmp(arg, ARG_HOLD) == 0)
+  {
+    mouse_hold(button);
+  }
+  else if (strcmp(arg, ARG_RELEASE) == 0)
+  {
+    mouse_release(button);
+  }
+  else
+  {
+    reply(ERR_KEY_ARG);
+    return;
+  }
+
+  reply(RESP_OK);
 }
 
 static void handle_mouse(const char *action, const char *arg)
@@ -44,7 +79,7 @@ static void handle_mouse(const char *action, const char *arg)
   {
     if (strcmp(action, buttons[i].name) == 0)
     {
-      reply(mouse_click(buttons[i].button) ? RESP_OK : RESP_BUSY);
+      send_button(buttons[i].button, arg);
       return;
     }
   }
@@ -53,11 +88,13 @@ static void handle_mouse(const char *action, const char *arg)
   {
     if (arg && strcmp(arg, ARG_UP) == 0)
     {
-      reply(mouse_scroll(1) ? RESP_OK : RESP_BUSY);
+      mouse_scroll(1);
+      reply(RESP_OK);
     }
     else if (arg && strcmp(arg, ARG_DOWN) == 0)
     {
-      reply(mouse_scroll(-1) ? RESP_OK : RESP_BUSY);
+      mouse_scroll(-1);
+      reply(RESP_OK);
     }
     else
     {

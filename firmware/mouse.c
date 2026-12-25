@@ -6,72 +6,46 @@
 
 #define CLICK_MS 50
 
-typedef enum
-{
-  IDLE,
-  PRESS,
-  RELEASE,
-  SCROLL
-} state_t;
+static uint8_t held_buttons = 0;
 
-static state_t state = IDLE;
-static uint8_t btn = 0;
-static int8_t wheel = 0;
-static uint32_t release_at = 0;
-
-bool mouse_click(uint8_t button)
+static void send_report(int8_t wheel)
 {
-  if (state != IDLE)
+  while (tud_ready() && !tud_hid_ready())
   {
-    return false;
+    tud_task();
   }
-  btn = button;
-  state = PRESS;
-  return true;
+  if (tud_hid_ready())
+  {
+    tud_hid_mouse_report(REPORT_ID_MOUSE, held_buttons, 0, 0, wheel, 0);
+  }
 }
 
-bool mouse_scroll(int8_t delta)
+void mouse_hold(uint8_t button)
 {
-  if (state != IDLE)
-  {
-    return false;
-  }
-  wheel = delta;
-  state = SCROLL;
-  return true;
+  held_buttons |= button;
+  send_report(0);
 }
 
-void mouse_task(void)
+void mouse_release(uint8_t button)
 {
-  if (state == IDLE || !tud_hid_ready())
-  {
-    return;
-  }
+  held_buttons &= ~button;
+  send_report(0);
+}
 
-  switch (state)
-  {
-  case PRESS:
-    tud_hid_mouse_report(REPORT_ID_MOUSE, btn, 0, 0, 0, 0);
-    release_at = now_ms() + CLICK_MS;
-    state = RELEASE;
-    break;
+void mouse_scroll(int8_t delta)
+{
+  send_report(delta);
+}
 
-  case RELEASE:
-    if (now_ms() < release_at)
-    {
-      return;
-    }
-    tud_hid_mouse_report(REPORT_ID_MOUSE, 0, 0, 0, 0, 0);
-    state = IDLE;
-    break;
+void mouse_click(uint8_t button)
+{
+  mouse_hold(button);
+  wait_ms(CLICK_MS);
+  mouse_release(button);
+}
 
-  case SCROLL:
-    tud_hid_mouse_report(REPORT_ID_MOUSE, 0, 0, 0, wheel, 0);
-    state = IDLE;
-    break;
-
-  default:
-    state = IDLE;
-    break;
-  }
+void mouse_release_all()
+{
+  held_buttons = 0;
+  send_report(0);
 }

@@ -79,3 +79,10 @@ bool keyboard_press(uint8_t key)
   wait_ms(PRESS_MS);
   return keyboard_release(key);
 }
+
+void keyboard_release_all()
+{
+  held_modifiers = 0;
+  memset(held_keys, 0 , MAX_SLOTS);
+  send_report();
+}

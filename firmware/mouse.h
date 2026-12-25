@@ -1,7 +1,8 @@
 #pragma once
 #include <stdint.h>
-#include <stdbool.h>
 
-bool mouse_click(uint8_t button);
-bool mouse_scroll(int8_t delta);
-void mouse_task(void);
+void mouse_click(uint8_t button);
+void mouse_scroll(int8_t delta);
+void mouse_release(uint8_t button);
+void mouse_hold(uint8_t button);
+void mouse_release_all(void);

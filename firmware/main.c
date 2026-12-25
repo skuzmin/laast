@@ -1,7 +1,6 @@
 #include "pico/stdlib.h"
 #include "tusb.h"
 #include "led.h"
-#include "mouse.h"
 #include "commands.h"
 
 #define CMD_LINE_MAX 64
@@ -28,7 +27,7 @@ int main(void)
     tud_task();
     led_status_task();
     cdc_task();
-    mouse_task();
+    commands_task();
   }
 }
 
