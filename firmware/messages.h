@@ -12,3 +12,5 @@
 #define ERR_WHEEL_ARG         "ERR wheel needs UP or DOWN"
 #define ERR_MISSING_KEY       "ERR missing key"
 #define ERR_UNKNOWN_KEY       "ERR unknown key"
+#define ERR_KEY_ARG           "ERR key needs HOLD or RELEASE"
+#define ERR_TOO_MANY_KEYS     "ERR too many keys"

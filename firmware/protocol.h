@@ -9,6 +9,8 @@
 #define CMD_KEY      "KEY"
 #define ARG_UP       "UP"
 #define ARG_DOWN     "DOWN"
+#define ARG_HOLD     "HOLD"
+#define ARG_RELEASE  "RELEASE"
 
 #define BTN_LEFT     "LEFT"
 #define BTN_RIGHT    "RIGHT"

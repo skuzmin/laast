@@ -3,4 +3,5 @@
 #include <stdbool.h>
 
 bool keyboard_press(uint8_t key);
-void keyboard_task(void);
+bool keyboard_hold(uint8_t key);
+bool keyboard_release(uint8_t key);

@@ -69,7 +69,31 @@ static void handle_mouse(const char *action, const char *arg)
   reply(ERR_UNKNOWN_MOUSE);
 }
 
-static void handle_key(const char *name)
+static void send_key(uint8_t key, const char *arg)
+{
+  bool ok;
+  if (!arg)
+  {
+    ok = keyboard_press(key);
+  }
+  else if (strcmp(arg, ARG_HOLD) == 0)
+  {
+    ok = keyboard_hold(key);
+  }
+  else if (strcmp(arg, ARG_RELEASE) == 0)
+  {
+    ok = keyboard_release(key);
+  }
+  else
+  {
+    reply(ERR_KEY_ARG);
+    return;
+  }
+
+  reply(ok ? RESP_OK : ERR_TOO_MANY_KEYS);
+}
+
+static void handle_key(const char *name, const char *arg)
 {
   static const struct
   {
@@ -135,7 +159,7 @@ static void handle_key(const char *name)
 
     if (key)
     {
-      reply(keyboard_press(key) ? RESP_OK : RESP_BUSY);
+      send_key(key, arg);
       return;
     }
   }
@@ -144,7 +168,7 @@ static void handle_key(const char *name)
   {
     if (strcmp(name, keys[i].name) == 0)
     {
-      reply(keyboard_press(keys[i].key) ? RESP_OK : RESP_BUSY);
+      send_key(keys[i].key, arg);
       return;
     }
   }
@@ -184,7 +208,7 @@ void handle_command(char *line)
 
   if (strcmp(group, CMD_KEY) == 0)
   {
-    handle_key(action);
+    handle_key(action, arg);
     return;
   }
 

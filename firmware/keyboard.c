@@ -1,73 +1,81 @@
 #include "keyboard.h"
 #include "tusb.h"
-#include "pico/stdlib.h"
 #include "usb_descriptors.h"
 #include "time_utils.h"
 
 #define PRESS_MS 50
+#define MAX_SLOTS 6
 
-typedef enum
+static uint8_t held_modifiers = 0;
+static uint8_t held_keys[MAX_SLOTS] = {0};
+
+static int find_slot(uint8_t value)
 {
-  IDLE,
-  PRESS,
-  RELEASE
-} state_t;
-
-static state_t state = IDLE;
-static uint8_t keycode = 0;
-static uint32_t release_at = 0;
-
-bool keyboard_press(uint8_t key)
-{
-  if (state != IDLE)
+  for (int i = 0; i < MAX_SLOTS; i++)
   {
-    return false;
+    if (held_keys[i] == value)
+    {
+      return i;
+    }
   }
-  keycode = key;
-  state = PRESS;
+  return -1;
+}
+
+static void send_report(void)
+{
+  while (tud_ready() && !tud_hid_ready())
+  {
+    tud_task();
+  }
+  if (tud_hid_ready())
+  {
+    tud_hid_keyboard_report(REPORT_ID_KEYBOARD, held_modifiers, held_keys);
+  }
+}
+
+bool keyboard_hold(uint8_t key)
+{
+  if (key >= HID_KEY_CONTROL_LEFT)
+  {
+    held_modifiers |= 1 << (key - HID_KEY_CONTROL_LEFT);
+  }
+  else if (find_slot(key) < 0)
+  {
+    int i = find_slot(0);
+    if (i < 0)
+    {
+      return false;
+    }
+    held_keys[i] = key;
+  }
+  send_report();
   return true;
 }
 
-void keyboard_task(void)
+bool keyboard_release(uint8_t key)
 {
-  if (state == IDLE || !tud_hid_ready())
+  if (key >= HID_KEY_CONTROL_LEFT)
   {
-    return;
+    held_modifiers &= ~(1 << (key - HID_KEY_CONTROL_LEFT));
   }
-
-  switch (state)
+  else
   {
-  case PRESS:
+    int i = find_slot(key);
+    if (i >= 0)
+    {
+      held_keys[i] = 0;
+    }
+  }
+  send_report();
+  return true;
+}
+
+bool keyboard_press(uint8_t key)
+{
+  if (!keyboard_hold(key))
   {
-    uint8_t modifier = 0;
-    uint8_t keys[6] = {0};
-
-    if (keycode >= HID_KEY_CONTROL_LEFT && keycode <= HID_KEY_GUI_RIGHT)
-    {
-      modifier = 1 << (keycode - HID_KEY_CONTROL_LEFT);
-    }
-    else
-    {
-      keys[0] = keycode;
-    }
-    
-    tud_hid_keyboard_report(REPORT_ID_KEYBOARD, modifier, keys);
-    release_at = now_ms() + PRESS_MS;
-    state = RELEASE;
-    break;
+    return false;
   }
-
-  case RELEASE:
-    if (now_ms() < release_at)
-    {
-      return;
-    }
-    tud_hid_keyboard_report(REPORT_ID_KEYBOARD, 0, NULL);
-    state = IDLE;
-    break;
-
-  default:
-    state = IDLE;
-    break;
-  }
+  wait_ms(PRESS_MS);
+  return keyboard_release(key);
 }
