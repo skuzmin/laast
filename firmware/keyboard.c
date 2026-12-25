@@ -1,3 +1,4 @@
+#include <string.h>
 #include "keyboard.h"
 #include "tusb.h"
 #include "usb_descriptors.h"

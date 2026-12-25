@@ -1,5 +1,6 @@
 #pragma once
 #include "pico/stdlib.h"
+#include "tusb.h"
 
 static inline uint32_t now_ms(void)
 {
