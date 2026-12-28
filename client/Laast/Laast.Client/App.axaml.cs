@@ -56,6 +56,7 @@ public class App : Application
         services.AddSingleton<IBoardService, BoardService>();
         services.AddSingleton<ITaskRunnerService, TaskRunnerService>();
         services.AddSingleton<ITopLevelService, TopLevelService>();
+        services.AddSingleton<IBridgeService, BridgeService>();
         if (OperatingSystem.IsWindows())
         {
             services.AddSingleton<IHotkeyService, WindowsHotkeyService>();
