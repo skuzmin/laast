@@ -1,10 +1,12 @@
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Threading;
 
 namespace Laast.Client.Services;
 
+[SupportedOSPlatform("windows")]
 public partial class WindowsInputHookService : IInputHookService
 {
     #region Win API

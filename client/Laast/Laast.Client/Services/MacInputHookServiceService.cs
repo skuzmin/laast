@@ -1,8 +1,10 @@
 using System;
+using System.Runtime.Versioning;
 using Microsoft.Extensions.Logging;
 
 namespace Laast.Client.Services;
 
+[SupportedOSPlatform("macos")]
 public class MacInputHookServiceService(ILogger logger) : IInputHookService
 {
 #pragma warning disable CS0067
