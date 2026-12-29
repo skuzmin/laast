@@ -8,7 +8,7 @@ namespace Laast.Client.Views;
 public partial class MainWindow : AppWindow
 {
     private readonly IBoardService? _boardService;
-    private readonly IHotkeyBinding? _hotkeyBindings;
+    private readonly IHotkeyBindingService? _hotkeyBindings;
 
     public MainWindow()
     {
@@ -16,7 +16,7 @@ public partial class MainWindow : AppWindow
     }
 
     public MainWindow(MainWindowViewModel vm, IBoardService boardService,
-        IHotkeyBinding? hotkeyBindings = null) : this()
+        IHotkeyBindingService? hotkeyBindings = null) : this()
     {
         DataContext = vm;
         _boardService = boardService;

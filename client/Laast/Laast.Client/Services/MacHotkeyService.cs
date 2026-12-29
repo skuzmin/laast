@@ -9,28 +9,28 @@ using Microsoft.Extensions.Logging;
 namespace Laast.Client.Services;
 
 [SupportedOSPlatform("macos")]
-public sealed class MacHotkeyService(ILogger logger) : IHotkeyService
+public sealed partial class MacHotkeyService(ILogger logger) : IHotkeyService
 {
-    [DllImport(Carbon)]
-    private static extern IntPtr GetApplicationEventTarget();
+    [LibraryImport(Carbon)]
+    private static partial IntPtr GetApplicationEventTarget();
 
-    [DllImport(Carbon)]
-    private static extern int InstallEventHandler(IntPtr target, EventHandlerProc handler,
+    [LibraryImport(Carbon)]
+    private static partial int InstallEventHandler(IntPtr target, EventHandlerProc handler,
         nuint numTypes, ref EventTypeSpec types, IntPtr userData, out IntPtr handlerRef);
 
-    [DllImport(Carbon)]
-    private static extern int RemoveEventHandler(IntPtr handlerRef);
+    [LibraryImport(Carbon)]
+    private static partial int RemoveEventHandler(IntPtr handlerRef);
 
-    [DllImport(Carbon)]
-    private static extern int GetEventParameter(IntPtr evt, uint name, uint type,
+    [LibraryImport(Carbon)]
+    private static partial int GetEventParameter(IntPtr evt, uint name, uint type,
         IntPtr actualType, nuint bufferSize, IntPtr actualSize, out EventHotKeyId data);
 
-    [DllImport(Carbon)]
-    private static extern int RegisterEventHotKey(uint keyCode, uint modifiers,
+    [LibraryImport(Carbon)]
+    private static partial int RegisterEventHotKey(uint keyCode, uint modifiers,
         EventHotKeyId id, IntPtr target, uint options, out IntPtr hotKeyRef);
 
-    [DllImport(Carbon)]
-    private static extern int UnregisterEventHotKey(IntPtr hotKeyRef);
+    [LibraryImport(Carbon)]
+    private static partial int UnregisterEventHotKey(IntPtr hotKeyRef);
 
     private const string Carbon = "/System/Library/Frameworks/Carbon.framework/Carbon";
 

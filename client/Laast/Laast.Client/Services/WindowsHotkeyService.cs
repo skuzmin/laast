@@ -9,16 +9,22 @@ using Microsoft.Extensions.Logging;
 namespace Laast.Client.Services;
 
 [SupportedOSPlatform("windows")]
-public sealed class WindowsHotkeyService(ILogger logger) : IHotkeyService
+public sealed partial class WindowsHotkeyService(ILogger logger) : IHotkeyService
 {
+    #region Win API
+
     private const uint ModNoRepeat = 0x4000;
     private const uint WmHotkey = 0x0312;
 
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
 
-    [DllImport("user32.dll")]
-    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial void UnregisterHotKey(IntPtr hWnd, int id);
+
+    #endregion
 
     private readonly Dictionary<int, Action> _actions = new();
     private Window? _window;

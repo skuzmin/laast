@@ -60,13 +60,15 @@ public class App : Application
         if (OperatingSystem.IsWindows())
         {
             services.AddSingleton<IHotkeyService, WindowsHotkeyService>();
+            services.AddSingleton<IInputHookService, WindowsInputHookService>();
         }
         else if (OperatingSystem.IsMacOS())
         {
             services.AddSingleton<IHotkeyService, MacHotkeyService>();
+            services.AddSingleton<IInputHookService, MacInputHookServiceService>();
         }
 
-        services.AddSingleton<IHotkeyBinding, HotkeyBindings>();
+        services.AddSingleton<IHotkeyBindingService, HotkeyBindingsService>();
 
         // ViewModels
         services.AddSingleton<MainWindowViewModel>();

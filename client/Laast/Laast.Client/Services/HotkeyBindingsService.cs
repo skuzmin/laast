@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Laast.Client.Services;
 
-public sealed class HotkeyBindings(IHotkeyService hotkey, ILogger logger) : IHotkeyBinding
+public sealed class HotkeyBindingsService(IHotkeyService hotkey, ILogger logger) : IHotkeyBindingService
 {
     public void Attach(Window window)
     {
