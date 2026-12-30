@@ -85,7 +85,7 @@ public partial class WindowsInputHookService : IInputHookService
         _mouseProc = MouseProc;
     }
 
-    public void Start()
+    public void Start(bool listenKeyboard, bool listenMouse)
     {
         if (_thread != null)
         {
@@ -101,21 +101,29 @@ public partial class WindowsInputHookService : IInputHookService
             PeekMessage(out _, 0, 0, 0, 0);
 
             var module = GetModuleHandle(null);
-            var kb = SetWindowsHookEx(WhKeyboardLl, _keyboardProc, module, 0);
-            if (kb == 0)
+            nint kb = 0, mouse = 0;
+
+            if (listenKeyboard)
             {
-                error = Marshal.GetLastWin32Error();
+                kb = SetWindowsHookEx(WhKeyboardLl, _keyboardProc, module, 0);
+                if (kb == 0)
+                {
+                    error = Marshal.GetLastWin32Error();
+                }
             }
 
-            var mouse = SetWindowsHookEx(WhMouseLl, _mouseProc, module, 0);
-            if (mouse == 0)
+            if (listenMouse)
             {
-                error = Marshal.GetLastWin32Error();
+                mouse = SetWindowsHookEx(WhMouseLl, _mouseProc, module, 0);
+                if (mouse == 0)
+                {
+                    error = Marshal.GetLastWin32Error();
+                }
             }
 
             ready.Set();
 
-            if (kb != 0 && mouse != 0)
+            if (error == 0)
             {
                 while (GetMessage(out _, 0, 0, 0) > 0)
                 {

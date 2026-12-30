@@ -17,7 +17,8 @@ public class MacInputHookServiceService(ILogger logger) : IInputHookService
         logger.LogError("Dispose: Mac input hook is not implemented");
     }
 
-    public void Start()
+
+    public void Start(bool keyboard, bool mouse)
     {
         logger.LogError("Start: Mac input hook is not implemented");
     }

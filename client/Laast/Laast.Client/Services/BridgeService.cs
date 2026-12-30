@@ -57,7 +57,7 @@ public class BridgeService : IBridgeService
         _inputHookService.Intercept += OnIntercept;
         try
         {
-            _inputHookService.Start();
+            _inputHookService.Start(Configuration.InterceptKeyboardInput, Configuration.InterceptMouseInput);
             SetStatus(true);
         }
         catch (Exception e)
