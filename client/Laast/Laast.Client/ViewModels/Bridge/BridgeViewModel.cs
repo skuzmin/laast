@@ -1,5 +1,6 @@
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Laast.Client.Models;
 using Laast.Client.Services;
 using Laast.Client.ViewModels.Common;
@@ -27,6 +28,12 @@ public partial class BridgeViewModel : ViewModelBase, IDisposable
     private void OnStatusChanged()
     {
         IsStarted = _bridgeService.IsStarted;
+    }
+
+    [RelayCommand]
+    private void Start()
+    {
+        _bridgeService.Start();
     }
 
     partial void OnInterceptMouseInputChanged(bool value)

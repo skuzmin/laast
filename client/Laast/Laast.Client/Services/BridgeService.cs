@@ -14,7 +14,7 @@ public class BridgeService : IBridgeService
     private readonly ILogger _logger;
     private readonly IInputHookService _inputHookService;
     private readonly IBoardService _boardService;
-    private readonly Channel<InputEvent> _queue = Channel.CreateUnbounded<InputEvent>();
+    private readonly Channel<string> _queue = Channel.CreateUnbounded<string>();
     public bool IsStarted { get; private set; }
     public event Action? StatusChanged;
     public BridgeConfiguration Configuration => _appConfigService.Configuration.BridgeConfiguration;
@@ -31,6 +31,7 @@ public class BridgeService : IBridgeService
         _inputHookService = inputHookService;
         _boardService = boardService;
         _sendTask = Task.Run(SendLoop);
+        _boardService.StatusChanged += OnBoardStatusChanged;
     }
 
     public void SaveConfiguration(BridgeConfiguration configuration)
@@ -54,8 +55,19 @@ public class BridgeService : IBridgeService
         }
 
         _inputHookService.Intercept += OnIntercept;
-        _inputHookService.Start();
-        SetStatus(true);
+        try
+        {
+            _inputHookService.Start();
+            SetStatus(true);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Bridge service start error");
+            _inputHookService.Intercept -= OnIntercept;
+            _inputHookService.Stop();
+            return;
+        }
+
         _logger.LogInformation("Bridge service: Start");
     }
 
@@ -68,71 +80,67 @@ public class BridgeService : IBridgeService
 
         _inputHookService.Intercept -= OnIntercept;
         _inputHookService.Stop();
+        _queue.Writer.TryWrite(LaastProtocol.Commands.CMD_RELEASE_ALL);
         SetStatus(false);
         _logger.LogInformation("Bridge service: Stop");
     }
 
-    private void OnIntercept(InputEvent e) => _queue.Writer.TryWrite(e);
-
-    private async Task SendLoop()
+    private void OnBoardStatusChanged()
     {
-        await foreach (var e in _queue.Reader.ReadAllAsync())
+        if (_boardService.Status == BoardsStatus.NotFound)
         {
-            try
-            {
-                Send(e);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Send to board failed");
-            }
+            Stop();
         }
     }
 
-    private void Send(InputEvent e)
+    private void OnIntercept(InputEvent e)
+    {
+        var command = ToCommand(e);
+        if (command != null)
+        {
+            _queue.Writer.TryWrite(command);
+        }
+    }
+
+    private string? ToCommand(InputEvent e)
     {
         var arg = e.IsDown ? LaastProtocol.Commands.ARG_PRESS : LaastProtocol.Commands.ARG_RELEASE;
-        string command;
         switch (e.Kind)
         {
             case InputKind.Mouse:
             {
-                if (!Configuration.InterceptMouseInput)
-                {
-                    return;
-                }
-
                 var button = GetMouseButtonName(e.Code);
-                if (button is null)
-                {
-                    return;
-                }
-
-                command = $"{LaastProtocol.Commands.CMD_MOUSE} {button} {arg}";
-                break;
+                return button is null ? null : $"{LaastProtocol.Commands.CMD_MOUSE} {button} {arg}";
             }
             case InputKind.Keyboard:
             {
-                if (!Configuration.InterceptKeyboardInput)
-                {
-                    return;
-                }
-
                 var key = GetKeyName(e.Code);
                 if (key is null)
                 {
-                    return;
+                    _logger.LogWarning("Intercepted unsupported key, Code: 0x{Code:X2}", e.Code);
+                    return null;
                 }
 
-                command = $"{LaastProtocol.Commands.CMD_KEY} {key} {arg}";
-
-                break;
+                return $"{LaastProtocol.Commands.CMD_KEY} {key} {arg}";
             }
             default:
-                return;
+                return null;
         }
+    }
 
-        _boardService.SendCommand(command);
+    private async Task SendLoop()
+    {
+        await foreach (var command in _queue.Reader.ReadAllAsync())
+        {
+            try
+            {
+                _boardService.SendCommand(command);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Send to the board failed");
+            }
+        }
     }
 
     public void Dispose()

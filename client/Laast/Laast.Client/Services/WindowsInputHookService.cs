@@ -67,7 +67,7 @@ public partial class WindowsInputHookService : IInputHookService
 
     private const int WhKeyboardLl = 13, WhMouseLl = 14;
     private const uint WmQuit = 0x0012;
-    private const uint LlkhfExtended = 0x01, LlkhfInjected = 0x10, LlkhfUp = 0x80, LlmhfInjected = 0x01;
+    private const uint LlkhfInjected = 0x10, LlkhfUp = 0x80, LlmhfInjected = 0x01;
 
     #endregion
 

@@ -255,5 +255,12 @@ void handle_command(char *line)
     return;
   }
 
+  if (strcmp(group, CMD_RELEASE_ALL) == 0)
+  {
+    release_needed = true;
+    reply(RESP_OK);
+    return;
+  }
+
   reply(ERR_UNKNOWN_COMMAND);
 }

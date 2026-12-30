@@ -85,7 +85,13 @@ public class BoardService : IBoardService
             return;
         }
 
+        _serialPort.DiscardInBuffer();
         _serialPort.WriteLine(command);
+        var response = _serialPort.ReadLine().Trim();
+        if (response != "OK")
+        {
+            _logger.LogError("Firmware reject command: {C}, Response: {R}", command, response);
+        }
     }
 
     private static SerialPort Connect(string portName)

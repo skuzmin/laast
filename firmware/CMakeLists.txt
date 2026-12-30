@@ -28,7 +28,7 @@ set(PICO_BOARD waveshare_rp2040_zero CACHE STRING "Board type")
 # Pull in Raspberry Pi Pico SDK (must be before project)
 include(pico_sdk_import.cmake)
 
-project(laast_firmware VERSION 2.1.0 LANGUAGES C CXX ASM)
+project(laast_firmware VERSION 2.2.0 LANGUAGES C CXX ASM)
 
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
