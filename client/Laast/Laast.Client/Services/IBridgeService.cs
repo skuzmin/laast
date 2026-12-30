@@ -5,6 +5,7 @@ namespace Laast.Client.Services;
 
 public interface IBridgeService : IDisposable
 {
+    event Action? StatusChanged;
     bool IsStarted { get; }
     BridgeConfiguration Configuration { get; }
     void SaveConfiguration(BridgeConfiguration configuration);

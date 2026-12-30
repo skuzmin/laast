@@ -22,5 +22,6 @@
                 </GroupBox>
             </StackPanel>
         </Border>
+        <Panel Grid.Row="1" Classes="veil" IsVisible="{Binding IsStarted}" />
     </Grid>
 </UserControl>

@@ -78,4 +78,11 @@
             <Setter Property="Fill" Value="{DynamicResource CheckboxGlyph}" />
         </Style>
     </Style>
+    <!-- Veil -->
+    <Style Selector="Panel">
+        <Style Selector="^.veil">
+            <Setter Property="ZIndex" Value="100" />
+            <Setter Property="Background" Value="{DynamicResource BlackTransparentColor}" />
+        </Style>
+    </Style>
 </Styles>

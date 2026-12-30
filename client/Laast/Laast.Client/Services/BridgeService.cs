@@ -16,6 +16,7 @@ public class BridgeService : IBridgeService
     private readonly IBoardService _boardService;
     private readonly Channel<InputEvent> _queue = Channel.CreateUnbounded<InputEvent>();
     public bool IsStarted { get; private set; }
+    public event Action? StatusChanged;
     public BridgeConfiguration Configuration => _appConfigService.Configuration.BridgeConfiguration;
     private readonly Task _sendTask;
 
@@ -54,7 +55,7 @@ public class BridgeService : IBridgeService
 
         _inputHookService.Intercept += OnIntercept;
         _inputHookService.Start();
-        IsStarted = true;
+        SetStatus(true);
         _logger.LogInformation("Bridge service: Start");
     }
 
@@ -67,7 +68,7 @@ public class BridgeService : IBridgeService
 
         _inputHookService.Intercept -= OnIntercept;
         _inputHookService.Stop();
-        IsStarted = false;
+        SetStatus(false);
         _logger.LogInformation("Bridge service: Stop");
     }
 
@@ -96,6 +97,11 @@ public class BridgeService : IBridgeService
         {
             case InputKind.Mouse:
             {
+                if (!Configuration.InterceptMouseInput)
+                {
+                    return;
+                }
+
                 var button = GetMouseButtonName(e.Code);
                 if (button is null)
                 {
@@ -107,6 +113,11 @@ public class BridgeService : IBridgeService
             }
             case InputKind.Keyboard:
             {
+                if (!Configuration.InterceptKeyboardInput)
+                {
+                    return;
+                }
+
                 var key = GetKeyName(e.Code);
                 if (key is null)
                 {
@@ -129,6 +140,12 @@ public class BridgeService : IBridgeService
         Stop();
         _queue.Writer.TryComplete();
         _sendTask.Wait(TimeSpan.FromSeconds(1));
+    }
+
+    private void SetStatus(bool status)
+    {
+        IsStarted = status;
+        StatusChanged?.Invoke();
     }
 
     private static string? GetKeyName(int vk) => vk switch

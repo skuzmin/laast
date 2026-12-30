@@ -1,3 +1,4 @@
+using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Laast.Client.Models;
 using Laast.Client.Services;
@@ -5,12 +6,13 @@ using Laast.Client.ViewModels.Common;
 
 namespace Laast.Client.ViewModels.Bridge;
 
-public partial class BridgeViewModel : ViewModelBase
+public partial class BridgeViewModel : ViewModelBase, IDisposable
 {
     private readonly IBridgeService _bridgeService;
     private readonly BridgeConfiguration _config;
     [ObservableProperty] public partial bool InterceptMouseInput { get; set; }
     [ObservableProperty] public partial bool InterceptKeyboardInput { get; set; }
+    [ObservableProperty] public partial bool IsStarted { get; set; }
 
     public BridgeViewModel(IBridgeService bridgeService)
     {
@@ -18,6 +20,13 @@ public partial class BridgeViewModel : ViewModelBase
         _config = bridgeService.Configuration;
         InterceptMouseInput = _config.InterceptMouseInput;
         InterceptKeyboardInput = _config.InterceptKeyboardInput;
+        IsStarted = bridgeService.IsStarted;
+        bridgeService.StatusChanged += OnStatusChanged;
+    }
+
+    private void OnStatusChanged()
+    {
+        IsStarted = _bridgeService.IsStarted;
     }
 
     partial void OnInterceptMouseInputChanged(bool value)
@@ -40,5 +49,10 @@ public partial class BridgeViewModel : ViewModelBase
 
         _config.InterceptKeyboardInput = value;
         _bridgeService.SaveConfiguration(_config);
+    }
+
+    public void Dispose()
+    {
+        _bridgeService.StatusChanged -= OnStatusChanged;
     }
 }
