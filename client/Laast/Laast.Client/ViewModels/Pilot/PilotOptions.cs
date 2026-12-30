@@ -22,5 +22,5 @@ public static class PilotOptions
         new(LaastProtocol.MouseButtons.BTN_BACK, "M5 (Mouse Back Button)"),
     ];
 
-    public static IReadOnlyList<string> KeyboardKeys => LaastProtocol.KeyboardKeys;
+    public static IReadOnlyList<string> KeyboardKeys => LaastProtocol.KeyboardKeysList;
 }

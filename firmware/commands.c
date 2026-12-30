@@ -38,7 +38,7 @@ static void send_button(uint8_t button, const char *arg)
   {
     mouse_click(button);
   }
-  else if (strcmp(arg, ARG_HOLD) == 0)
+  else if (strcmp(arg, ARG_PRESS) == 0)
   {
     mouse_hold(button);
   }
@@ -86,12 +86,12 @@ static void handle_mouse(const char *action, const char *arg)
 
   if (strcmp(action, CMD_WHEEL) == 0)
   {
-    if (arg && strcmp(arg, ARG_UP) == 0)
+    if (arg && strcmp(arg, ARG_WHEEL_UP) == 0)
     {
       mouse_scroll(1);
       reply(RESP_OK);
     }
-    else if (arg && strcmp(arg, ARG_DOWN) == 0)
+    else if (arg && strcmp(arg, ARG_WHEEL_DOWN) == 0)
     {
       mouse_scroll(-1);
       reply(RESP_OK);
@@ -113,7 +113,7 @@ static void send_key(uint8_t key, const char *arg)
   {
     ok = keyboard_press(key);
   }
-  else if (strcmp(arg, ARG_HOLD) == 0)
+  else if (strcmp(arg, ARG_PRESS) == 0)
   {
     ok = keyboard_hold(key);
   }

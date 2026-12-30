@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Laast.Client.Services;
 
-public class BoardService : IBoardService, IDisposable
+public class BoardService : IBoardService
 {
     public BoardsStatus Status { get; private set; } = BoardsStatus.NotFound;
     public event Action? StatusChanged;
@@ -32,14 +32,19 @@ public class BoardService : IBoardService, IDisposable
         _logger.LogInformation("Board Init");
         if (!TryFindAndConnect())
         {
-            _confirmationDialogService.ConfirmAsync(new ConfirmationDialogConfig
-            {
-                Title = "Board not detected",
-                Message = "Connect the board to the PC",
-                SubMessage = "After that: [Settings] => [Find and Connect]",
-                CancelButtonText = "OK"
-            });
+            ShowBorderNotFoundMessage();
         }
+    }
+
+    public void ShowBorderNotFoundMessage()
+    {
+        _confirmationDialogService.ConfirmAsync(new ConfirmationDialogConfig
+        {
+            Title = "Board not detected",
+            Message = "Connect the board to the PC",
+            SubMessage = "After that: [Settings] => [Find and Connect]",
+            CancelButtonText = "OK"
+        });
     }
 
     public bool TryFindAndConnect()
@@ -72,8 +77,15 @@ public class BoardService : IBoardService, IDisposable
         return false;
     }
 
-    public void SendCommand()
+    public void SendCommand(string command)
     {
+        if (_serialPort is null)
+        {
+            _logger.LogError("Send command error: Serial port is NULL");
+            return;
+        }
+
+        _serialPort.WriteLine(command);
     }
 
     private static SerialPort Connect(string portName)

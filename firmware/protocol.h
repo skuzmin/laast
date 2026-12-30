@@ -1,16 +1,16 @@
 #pragma once
 
-#define PROTOCOL_VERSION  "2"
+#define PROTOCOL_VERSION  "3"
 
-#define CMD_VERSION  "VERSION"
-#define CMD_HELLO    "HELLO"
-#define CMD_MOUSE    "MOUSE"
-#define CMD_WHEEL    "WHEEL"
-#define CMD_KEY      "KEY"
-#define ARG_UP       "UP"
-#define ARG_DOWN     "DOWN"
-#define ARG_HOLD     "HOLD"
-#define ARG_RELEASE  "RELEASE"
+#define CMD_VERSION     "VERSION"
+#define CMD_HELLO       "HELLO"
+#define CMD_MOUSE       "MOUSE"
+#define CMD_WHEEL       "WHEEL"
+#define CMD_KEY         "KEY"
+#define ARG_WHEEL_UP    "UP"
+#define ARG_WHEEL_DOWN  "DOWN"
+#define ARG_PRESS       "PRESS"
+#define ARG_RELEASE     "RELEASE"
 
 #define BTN_LEFT     "LEFT"
 #define BTN_RIGHT    "RIGHT"

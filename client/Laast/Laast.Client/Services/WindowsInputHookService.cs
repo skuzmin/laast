@@ -3,6 +3,8 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Threading;
+using Laast.Client.Enums;
+using Laast.Client.Models;
 
 namespace Laast.Client.Services;
 
@@ -41,7 +43,7 @@ public partial class WindowsInputHookService : IInputHookService
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool UnhookWindowsHookEx(nint hook);
+    private static partial void UnhookWindowsHookEx(nint hook);
 
     [LibraryImport("user32.dll")]
     private static partial nint CallNextHookEx(nint hook, int code, nint wParam, nint lParam);
@@ -51,11 +53,11 @@ public partial class WindowsInputHookService : IInputHookService
 
     [LibraryImport("user32.dll", EntryPoint = "PeekMessageW")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool PeekMessage(out Msg msg, nint hwnd, uint min, uint max, uint remove);
+    private static partial void PeekMessage(out Msg msg, nint hwnd, uint min, uint max, uint remove);
 
     [LibraryImport("user32.dll", EntryPoint = "PostThreadMessageW")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool PostThreadMessage(uint threadId, uint msg, nint wParam, nint lParam);
+    private static partial void PostThreadMessage(uint threadId, uint msg, nint wParam, nint lParam);
 
     [LibraryImport("kernel32.dll")]
     private static partial uint GetCurrentThreadId();
@@ -69,7 +71,7 @@ public partial class WindowsInputHookService : IInputHookService
 
     #endregion
 
-    public event Action<string>? Logged;
+    public event Action<InputEvent>? Intercept;
 
     private delegate nint HookProc(int code, nint wParam, nint lParam);
 
@@ -145,12 +147,16 @@ public partial class WindowsInputHookService : IInputHookService
 
     public void Stop()
     {
-        if (_thread is not { IsAlive: true })
+        if (_thread is null)
         {
             return;
         }
 
-        PostThreadMessage(_threadId, WmQuit, 0, 0);
+        if (_thread.IsAlive)
+        {
+            PostThreadMessage(_threadId, WmQuit, 0, 0);
+        }
+
         _thread.Join();
         _thread = null;
     }
@@ -163,15 +169,18 @@ public partial class WindowsInputHookService : IInputHookService
         }
 
         var e = Marshal.PtrToStructure<Kbdllhookstruct>(lParam);
-        if ((e.flags & LlkhfInjected) != 0)
+        if ((e.flags & LlkhfInjected) == 0)
         {
-            Logged?.Invoke(
-                $"{DateTime.Now:HH:mm:ss.fff} KEY {((e.flags & LlkhfUp) != 0 ? "UP  " : "DOWN")} " +
-                $"vk=0x{e.vkCode:X2} scan=0x{e.scanCode:X2} " +
-                $"ext={(e.flags & LlkhfExtended) != 0} extra=0x{e.dwExtraInfo:X}");
+            return CallNextHookEx(0, code, wParam, lParam);
         }
 
-        return CallNextHookEx(0, code, wParam, lParam);
+        Intercept?.Invoke(new InputEvent
+        {
+            Kind = InputKind.Keyboard,
+            Code = (int)e.vkCode,
+            IsDown = (e.flags & LlkhfUp) == 0
+        });
+        return 1;
     }
 
     private nint MouseProc(int code, nint wParam, nint lParam)
@@ -187,28 +196,33 @@ public partial class WindowsInputHookService : IInputHookService
             return CallNextHookEx(0, code, wParam, lParam);
         }
 
-        var button = e.mouseData >> 16;
-        var name = (int)wParam switch
+        var button = (int)wParam switch
         {
-            0x201 => "LDOWN", 0x202 => "LUP",
-            0x204 => "RDOWN", 0x205 => "RUP",
-            0x207 => "MDOWN", 0x208 => "MUP",
-            0x20B => $"X{button}DOWN", 0x20C => $"X{button}UP",
-            _ => null
+            0x201 or 0x202 => 1,
+            0x204 or 0x205 => 2,
+            0x207 or 0x208 => 3,
+            0x20B or 0x20C => 3 + (int)(e.mouseData >> 16),
+            _ => 0
         };
 
-        if (name != null && (e.flags & LlmhfInjected) != 0)
+        if (button == 0 || Intercept == null)
         {
-            Logged?.Invoke(
-                $"{DateTime.Now:HH:mm:ss.fff} MOUSE {name} x={e.x} y={e.y} " +
-                $"data={button} extra=0x{e.dwExtraInfo:X}");
+            return CallNextHookEx(0, code, wParam, lParam);
         }
 
-        return CallNextHookEx(0, code, wParam, lParam);
+        Intercept?.Invoke(new InputEvent
+        {
+            Kind = InputKind.Mouse,
+            Code = button,
+            IsDown = (int)wParam is 0x201 or 0x204 or 0x207 or 0x20B
+        });
+
+        return 1;
     }
 
     public void Dispose()
     {
         Stop();
+        Intercept = null;
     }
 }

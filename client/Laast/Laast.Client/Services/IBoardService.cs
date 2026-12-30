@@ -3,12 +3,13 @@ using Laast.Client.Enums;
 
 namespace Laast.Client.Services;
 
-public interface IBoardService
+public interface IBoardService : IDisposable
 {
     BoardsStatus Status { get; }
     string Port { get; }
     event Action? StatusChanged;
     bool TryFindAndConnect();
     void InitBoard();
-    void SendCommand();
+    void ShowBorderNotFoundMessage();
+    void SendCommand(string command);
 }

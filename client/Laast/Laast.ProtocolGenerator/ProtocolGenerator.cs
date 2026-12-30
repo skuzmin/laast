@@ -1,10 +1,8 @@
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
@@ -31,7 +29,8 @@ public class ProtocolGenerator : IIncrementalGenerator
         {
             var commands = new List<(string Name, string Value)>();
             var mouseButtons = new List<(string Name, string Value)>();
-            var keyboardKeys = new List<string>();
+            var keyboardKeys = new List<(string Name, string Value)>();
+            var keyboardKeysList = new List<string>();
 
             foreach (Match match in DefineRegex.Matches(source))
             {
@@ -50,16 +49,17 @@ public class ProtocolGenerator : IIncrementalGenerator
                 }
                 else if (name.StartsWith("KEY_", StringComparison.Ordinal))
                 {
-                    keyboardKeys.Add(value);
+                    keyboardKeysList.Add(value);
+                    keyboardKeys.Add((name, value));
                 }
             }
 
             // Add digits 0-9.
-            keyboardKeys.AddRange(
+            keyboardKeysList.AddRange(
                 Enumerable.Range(0, 10).Select(i => i.ToString()));
 
             // Add letters A-Z.
-            keyboardKeys.AddRange(
+            keyboardKeysList.AddRange(
                 Enumerable.Range('A', 26).Select(c => ((char)c).ToString()));
 
             var result = new StringBuilder();
@@ -74,15 +74,18 @@ public class ProtocolGenerator : IIncrementalGenerator
 
             // Mouse buttons
             AppendConstants(result, "MouseButtons", mouseButtons);
-
+            
             // Keyboard keys
+            AppendConstants(result, "KeyboardKeys", keyboardKeys);
+            
+            // Keyboard keys list
             result.AppendLine(
-                "    public static readonly global::System.Collections.Generic.IReadOnlyList<string> KeyboardKeys =");
+                "    public static readonly global::System.Collections.Generic.IReadOnlyList<string> KeyboardKeysList =");
             result.AppendLine(
                 "        global::System.Array.AsReadOnly<string>(new string[]");
             result.AppendLine("        {");
 
-            foreach (var key in keyboardKeys)
+            foreach (var key in keyboardKeysList)
             {
                 result.AppendLine(
                     $"            {SymbolDisplay.FormatLiteral(key, quote: true)},");

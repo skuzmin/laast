@@ -1,10 +1,11 @@
 using System;
+using Laast.Client.Models;
 
 namespace Laast.Client.Services;
 
 public interface IInputHookService : IDisposable
 {
-    event Action<string>? Logged;
+    event Action<InputEvent>? Intercept;
     void Start();
     void Stop();
 }
