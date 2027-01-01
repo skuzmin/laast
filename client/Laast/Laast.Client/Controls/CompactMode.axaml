@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Laast.Client.Controls.CompactMode"
+             xmlns:vm="using:Laast.Client.ViewModels"
+             xmlns:models="clr-namespace:Laast.Client.Models"
+             x:DataType="vm:MainWindowViewModel"
+             Background="Transparent"
+             PointerPressed="OnPointerPressed">
+    <ItemsControl x:Name="CompactStatusItemsControl" ItemsSource="{Binding AppCompactPageStatusList}">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <UniformGrid Classes="container" />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="models:AppCompactPageStatus">
+                <Border Classes="item-wrapper" Classes.active="{Binding IsActive}">
+                    <StackPanel Classes="item">
+                        <Image Source="{Binding Image}" />
+                        <TextBlock Text="{Binding ActionHotkey}" />
+                    </StackPanel>
+                </Border>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

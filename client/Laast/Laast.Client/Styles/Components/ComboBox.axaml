@@ -13,6 +13,7 @@
         <Setter Property="Padding" Value="{StaticResource PaddingComboBox}" />
 
         <Style Selector="^.combobox-small">
+            <Setter Property="MinWidth" Value="{StaticResource ComboboxMinWidth}" />
             <Setter Property="Padding" Value="{StaticResource PaddingComboBoxSmall}" />
         </Style>
         <Style

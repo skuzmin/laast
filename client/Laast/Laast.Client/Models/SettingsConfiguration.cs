@@ -10,4 +10,5 @@ public class SettingsGeneralConfiguration
     public string Locale { get; set; } = "en_GB";
     public string Theme { get; set; } = "Dark";
     public string DebugLevel { get; set; } = Constants.DebugLevel.Default;
+    public string MinimizeMode { get; set; } = Constants.MinimizeModes.Default;
 }

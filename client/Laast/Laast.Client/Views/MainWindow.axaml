@@ -5,15 +5,21 @@
                     x:Class="Laast.Client.Views.MainWindow"
                     x:DataType="vm:MainWindowViewModel"
                     Title="Lineage II Assistant"
+                    IsTitleBarVisible="{Binding !IsCompactMode}"
                     Icon="/Assets/app.ico"
-                    Width="{StaticResource MainWindowWidth}"
-                    Height="{StaticResource MainWindowHeight}"
-                    Classes="laast-app"
-                    Topmost="True">
-    <Grid RowDefinitions="Auto, *">
-        <controls:NavBar Grid.Row="0"></controls:NavBar>
-        <Border Classes="page-container" Grid.Row="1">
-            <ContentControl Background="Transparent" Content="{Binding Navigation.CurrentPage}" />
-        </Border>
-    </Grid>
+                    Classes="laast-app">
+    <Panel>
+        <!-- Default Mode -->
+        <Grid RowDefinitions="Auto, *"
+              IsVisible="{Binding !IsCompactMode}"
+              Width="{StaticResource MainWindowWidth}"
+              Height="{StaticResource MainWindowHeight}">
+            <controls:NavBar Grid.Row="0" />
+            <Border Classes="page-container" Grid.Row="1">
+                <ContentControl Background="Transparent" Content="{Binding CurrentPage}" />
+            </Border>
+        </Grid>
+        <!-- Compact Mode -->
+        <controls:CompactMode IsVisible="{Binding IsCompactMode}" />
+    </Panel>
 </controls:AppWindow>

@@ -2,7 +2,6 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.ComponentModel;
 using Laast.Client.Enums;
 using Laast.Client.Models;
 using Laast.Client.Services;
@@ -18,8 +17,6 @@ public partial class PilotViewModel : ViewModelBase
     public INavigationService NavigationService { get; }
     public ObservableCollection<PilotItemViewModel> Configs { get; set; }
     public event Action? SelectionChanged;
-
-    [ObservableProperty] private PilotConfiguration? _selectedPilotConfiguration;
 
     public PilotViewModel(
         INavigationService navigationService,

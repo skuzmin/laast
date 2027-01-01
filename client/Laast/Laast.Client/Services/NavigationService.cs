@@ -1,7 +1,6 @@
 using System;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Laast.Client.Enums;
 using Laast.Client.Models;
@@ -16,25 +15,13 @@ using Microsoft.Extensions.Logging;
 
 namespace Laast.Client.Services;
 
-internal partial class NavigationService : ObservableObject, INavigationService
+internal class NavigationService : INavigationService
 {
     private readonly IServiceProvider _services;
     private readonly ILogger _logger;
     public ICommand NavigateToPageCommand { get; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsPilotActive))]
-    [NotifyPropertyChangedFor(nameof(IsBridgeActive))]
-    [NotifyPropertyChangedFor(nameof(IsWindowsActive))]
-    [NotifyPropertyChangedFor(nameof(IsCommandsActive))]
-    [NotifyPropertyChangedFor(nameof(IsSettingsActive))]
-    public partial ViewModelBase? CurrentPage { get; private set; }
-
-    public bool IsPilotActive => CurrentPage is PilotViewModel or PilotConfigViewModel;
-    public bool IsBridgeActive => CurrentPage is BridgeViewModel;
-    public bool IsWindowsActive => CurrentPage is WindowsViewModel;
-    public bool IsCommandsActive => CurrentPage is CommandsViewModel;
-    public bool IsSettingsActive => CurrentPage is SettingsViewModel;
+    public event Action<ViewModelBase>? PageChanged;
+    private ViewModelBase? _currentPage;
 
     public NavigationService(IServiceProvider services, ILogger logger)
     {
@@ -52,7 +39,7 @@ internal partial class NavigationService : ObservableObject, INavigationService
 
     public bool TryToNavigate(AppPage page, object? parameter = null)
     {
-        if (CurrentPage is { HasUnsavedChanges: true })
+        if (_currentPage is { HasUnsavedChanges: true })
         {
             _ = NavigateAsync(page, parameter);
             return false;
@@ -96,7 +83,7 @@ internal partial class NavigationService : ObservableObject, INavigationService
 
     private async Task NavigateAsync(AppPage page, object? parameter = null)
     {
-        if (CurrentPage == null || !await CurrentPage.CanNavigateAwayAsync())
+        if (_currentPage == null || !await _currentPage.CanNavigateAwayAsync())
         {
             return;
         }
@@ -108,29 +95,31 @@ internal partial class NavigationService : ObservableObject, INavigationService
     {
         return page switch
         {
-            AppPage.Pilot => !IsPilotActive,
-            AppPage.Settings => !IsSettingsActive,
-            AppPage.Bridge => !IsBridgeActive,
-            AppPage.Windows => !IsWindowsActive,
-            AppPage.Commands => !IsCommandsActive,
+            AppPage.Pilot => _currentPage is not PilotViewModel or PilotConfigViewModel,
+            AppPage.Settings => _currentPage is not SettingsViewModel,
+            AppPage.Bridge => _currentPage is not BridgeViewModel,
+            AppPage.Windows => _currentPage is not WindowsViewModel,
+            AppPage.Commands => _currentPage is not SettingsViewModel,
             _ => true
         };
     }
 
     private void NavigateTo<T>() where T : ViewModelBase
     {
-        if (CurrentPage is IDisposable page)
+        if (_currentPage is IDisposable page)
         {
             page.Dispose();
         }
 
-        CurrentPage = _services.GetRequiredService<T>();
+        _currentPage = _services.GetRequiredService<T>();
+        PageChanged?.Invoke(_currentPage);
         _logger.LogInformation("Navigate to page: {page}", typeof(T).Name);
     }
 
     private void NavigateTo<T>(object param) where T : ViewModelBase
     {
-        CurrentPage = ActivatorUtilities.CreateInstance<T>(_services, param);
+        _currentPage = ActivatorUtilities.CreateInstance<T>(_services, param);
+        PageChanged?.Invoke(_currentPage);
         _logger.LogInformation("Navigate to page: {page}", typeof(T).Name);
     }
 }

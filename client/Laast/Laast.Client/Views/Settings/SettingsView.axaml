@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:settings="clr-namespace:Laast.Client.ViewModels.Settings"
+             xmlns:models="clr-namespace:Laast.Client.Models"
              x:Class="Laast.Client.Views.Settings.SettingsView"
              x:DataType="settings:SettingsViewModel">
 
@@ -16,7 +17,7 @@
                       RowSpacing="{StaticResource Spacing-2}" ColumnSpacing="{StaticResource Spacing-4}">
                     <!-- General -->
                     <GroupBox Grid.Row="0" Grid.Column="0" Header="General">
-                        <Grid RowDefinitions="Auto, Auto, Auto" RowSpacing="{StaticResource Spacing-2}">
+                        <Grid RowDefinitions="Auto, Auto, Auto, Auto" RowSpacing="{StaticResource Spacing-2}">
                             <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
                                 <TextBlock Grid.Column="0" Classes="text text-primary" Text="Theme:" />
                                 <TextBlock Grid.Column="2" Classes="text text-primary" Text="Dark" />
@@ -31,13 +32,29 @@
                                 <ComboBox Grid.Column="2"
                                           Classes="combobox-small"
                                           PlaceholderText="Debug Level"
-                                          Classes.error="{Binding !DebugLevel.IsValid}"
                                           ItemsSource="{Binding DebugLevels}"
                                           SelectedItem="{Binding DebugLevel.Value, Mode=TwoWay}">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate x:DataType="settings:SettingsViewModel">
                                             <StackPanel>
                                                 <TextBlock Text="{Binding DebugLevel.Value}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </Grid>
+                            <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto">
+                                <TextBlock Grid.Column="0" VerticalAlignment="Center" Classes="text text-primary"
+                                           Text="Minimize level:" />
+                                <ComboBox Grid.Column="2"
+                                          Classes="combobox-small"
+                                          PlaceholderText="Minimize Level"
+                                          ItemsSource="{Binding MinimizeModes}"
+                                          SelectedItem="{Binding MinimizeMode.Value, Mode=TwoWay}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="settings:SettingsViewModel">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding MinimizeMode.Value}" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
@@ -51,6 +68,10 @@
                             <Grid ColumnDefinitions="Auto,*,Auto">
                                 <TextBlock Grid.Column="0" Classes="text text-primary" Text="Port:" />
                                 <TextBlock Grid.Column="2" Classes="text text-primary" Text="{Binding PortName}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <TextBlock Grid.Column="0" Classes="text text-primary" Text="Firmware version:" />
+                                <TextBlock Grid.Column="2" Classes="text text-primary" Text="{Binding FirmwareVersion}" />
                             </Grid>
                             <Grid ColumnDefinitions="Auto,*,Auto">
                                 <TextBlock Grid.Column="0" Classes="text text-primary" Text="Protocol version:" />
@@ -69,28 +90,24 @@
                     </GroupBox>
                     <!-- Hotkeys -->
                     <GroupBox Grid.Row="1" Grid.Column="0" Header="Hotkeys">
-                        <StackPanel Spacing="{StaticResource Spacing-2}">
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <TextBlock Grid.Column="0" Classes="text text-primary" Text="Pilot" />
-                                <TextBlock Grid.Column="2" Classes="text text-secondary" Text="CTRL+ALT+F1" />
-                            </Grid>
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <TextBlock Grid.Column="0" Classes="text text-primary" Text="Bridge" />
-                                <TextBlock Grid.Column="2" Classes="text text-secondary" Text="CTRL+ALT+F2" />
-                            </Grid>
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <TextBlock Grid.Column="0" Classes="text text-primary" Text="Windows" />
-                                <TextBlock Grid.Column="2" Classes="text text-secondary" Text="CTRL+ALT+F3" />
-                            </Grid>
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <TextBlock Grid.Column="0" Classes="text text-primary" Text="Commands" />
-                                <TextBlock Grid.Column="2" Classes="text text-secondary" Text="CTRL+ALT+F4" />
-                            </Grid>
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <TextBlock Grid.Column="0" Classes="text text-primary" Text="Stop ALL" />
-                                <TextBlock Grid.Column="2" Classes="text text-secondary" Text="CTRL+ALT+F12" />
-                            </Grid>
-                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding AppHotkeys}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="{StaticResource Spacing-2}" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:AppAction">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="text text-primary"
+                                                   Text="{Binding Name}" />
+                                        <TextBlock Grid.Column="2" Classes="text text-secondary"
+                                                   Text="{Binding Hotkey}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </GroupBox>
                     <!-- About -->
                     <GroupBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Header="About">

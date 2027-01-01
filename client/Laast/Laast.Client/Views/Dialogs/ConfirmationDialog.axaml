@@ -4,6 +4,7 @@
                     x:Class="Laast.Client.Views.Dialogs.ConfirmationDialog"
                     SizeToContent="WidthAndHeight"
                     Icon="/Assets/app.ico"
+                    WindowStartupLocation="CenterOwner"
                     Classes="laast-app dialog"
                     Topmost="True">
     <Border Classes="confirmation-dialog">

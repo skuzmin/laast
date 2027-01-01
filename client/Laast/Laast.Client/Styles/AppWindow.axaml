@@ -8,7 +8,9 @@
             <Setter Property="CanResize" Value="False" />
             <Setter Property="WindowDecorations" Value="None" />
             <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
-            <Setter Property="WindowStartupLocation" Value="CenterScreen" />
+            <Setter Property="WindowStartupLocation" Value="Manual" />
+            <Setter Property="SizeToContent" Value="WidthAndHeight" />
+            <Setter Property="Topmost" Value="True" />
             <Setter Property="Template">
                 <ControlTemplate>
                     <Panel>
@@ -18,6 +20,7 @@
                             <VisualLayerManager>
                                 <DockPanel>
                                     <controls:TitleBar DockPanel.Dock="Top"
+                                                       IsVisible="{TemplateBinding IsTitleBarVisible}"
                                                        Icon="/Assets/app.ico"
                                                        IsMinimizeAvailable="True"
                                                        Title="{TemplateBinding Title}" />

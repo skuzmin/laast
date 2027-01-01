@@ -20,6 +20,7 @@
     <Color x:Key="UmberLightColor">#2c261e</Color>
     <Color x:Key="BlackTransparentColor">#E6202020</Color>
     <Color x:Key="BronzeTransparentColor">#80B8924A</Color>
+    <Color x:Key="GreenTransparentColor">#3C00BB0B</Color>
     <!-- Extra -->
     <!-- Extra: WaveGlow -->
     <Color x:Key="DarkCrimson">#E6202020</Color>

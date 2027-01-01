@@ -58,6 +58,7 @@ public class BridgeService : IBridgeService
         try
         {
             _inputHookService.Start(Configuration.InterceptKeyboardInput, Configuration.InterceptMouseInput);
+            _queue.Writer.TryWrite(LaastProtocol.Commands.CMD_RELEASE_ALL);
             SetStatus(true);
         }
         catch (Exception e)

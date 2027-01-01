@@ -40,6 +40,7 @@
         <StyleInclude Source="avares://Laast.Client/Styles/Components/Expander.axaml" />
         <StyleInclude Source="avares://Laast.Client/Styles/Components/NumericUpDown.axaml" />
         <!-- Custom Controls -->
+        <StyleInclude Source="avares://Laast.Client/Styles/Components/CompactMode.axaml" />
         <StyleInclude Source="avares://Laast.Client/Styles/Components/ConfirmationDialog.axaml" />
         <StyleInclude Source="avares://Laast.Client/Styles/Components/CoordinatesPickerOverlayWindow.axaml" />
         <StyleInclude Source="avares://Laast.Client/Styles/Components/NavBar.axaml" />

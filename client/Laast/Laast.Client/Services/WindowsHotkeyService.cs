@@ -22,7 +22,7 @@ public sealed partial class WindowsHotkeyService(ILogger logger) : IHotkeyServic
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial void UnregisterHotKey(IntPtr hWnd, int id);
+    private static partial bool UnregisterHotKey(IntPtr hWnd, int id);
 
     #endregion
 
@@ -102,7 +102,7 @@ public sealed partial class WindowsHotkeyService(ILogger logger) : IHotkeyServic
 
         foreach (var id in _actions.Keys)
         {
-            UnregisterHotKey(_handle, id);
+            _ = UnregisterHotKey(_handle, id);
         }
 
         Win32Properties.RemoveWndProcHookCallback(_window, WndProc);

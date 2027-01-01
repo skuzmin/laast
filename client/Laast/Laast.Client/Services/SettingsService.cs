@@ -13,6 +13,9 @@ public class SettingsService : ISettingsService
     public IReadOnlyList<string> DebugLevels { get; } =
         [Constants.DebugLevel.None, Constants.DebugLevel.Default, Constants.DebugLevel.Detailed];
 
+    public IReadOnlyList<string> MinimizeModes { get; } =
+        [Constants.MinimizeModes.Default, Constants.MinimizeModes.Compact];
+
     public SettingsService(IAppConfigService appConfigService, ILogger logger)
     {
         _appConfigService = appConfigService;

@@ -20,4 +20,7 @@
     <x:Double x:Key="WaveGlowParticleS">2</x:Double>
     <x:Double x:Key="WaveGlowParticleM">3</x:Double>
     <x:Double x:Key="WaveGlowParticleL">4</x:Double>
+    <x:Double x:Key="CompactModeIconHeight">40</x:Double>
+    <x:Double x:Key="CompactModeIconWidth">40</x:Double>
+    <x:Double x:Key="ComboboxMinWidth">140</x:Double>
 </ResourceDictionary>

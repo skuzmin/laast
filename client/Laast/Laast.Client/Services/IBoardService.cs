@@ -7,6 +7,7 @@ public interface IBoardService : IDisposable
 {
     BoardsStatus Status { get; }
     string Port { get; }
+    string FirmwareVersion { get; }
     event Action? StatusChanged;
     bool TryFindAndConnect();
     void InitBoard();

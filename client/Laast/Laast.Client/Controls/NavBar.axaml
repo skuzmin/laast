@@ -5,30 +5,30 @@
              x:DataType="vm:MainWindowViewModel"
              x:Class="Laast.Client.Controls.NavBar">
     <Border Classes="container">
-        <Grid ColumnDefinitions="Auto, Auto, Auto, *, Auto" ColumnSpacing="{StaticResource Spacing-3}">
+        <Grid ColumnDefinitions="Auto, Auto, Auto, Auto, *, Auto" ColumnSpacing="{StaticResource Spacing-3}">
             <Button Grid.Column="0" Classes="nav-btn" Command="{Binding NavigateCommand}"
                     CommandParameter="{x:Static enum:AppPage.Pilot}"
-                    Classes.active="{Binding Navigation.IsPilotActive}">
+                    Classes.active="{Binding IsPilotActive}">
                 <Image Source="/Assets/Icons/bot.png" />
             </Button>
             <Button Grid.Column="1" Classes="nav-btn" Command="{Binding NavigateCommand}"
                     CommandParameter="{x:Static enum:AppPage.Bridge}"
-                    Classes.active="{Binding Navigation.IsBridgeActive}">
+                    Classes.active="{Binding IsBridgeActive}">
                 <Image Source="/Assets/Icons/bridge.png" />
             </Button>
             <Button Grid.Column="2" Classes="nav-btn" Command="{Binding NavigateCommand}"
                     CommandParameter="{x:Static enum:AppPage.Windows}"
-                    Classes.active="{Binding Navigation.IsWindowsActive}">
+                    Classes.active="{Binding IsWindowsActive}">
                 <Image Source="/Assets/Icons/windows.png" />
             </Button>
             <Button Grid.Column="3" Classes="nav-btn" Command="{Binding NavigateCommand}"
                     CommandParameter="{x:Static enum:AppPage.Commands}"
-                    Classes.active="{Binding Navigation.IsCommandsActive}">
+                    Classes.active="{Binding IsCommandsActive}">
                 <Image Source="/Assets/Icons/commands.png" />
             </Button>
-            <Button Grid.Column="4" Classes="nav-btn" Command="{Binding NavigateCommand}"
+            <Button Grid.Column="5" Classes="nav-btn" Command="{Binding NavigateCommand}"
                     CommandParameter="{x:Static enum:AppPage.Settings}"
-                    Classes.active="{Binding Navigation.IsSettingsActive}">
+                    Classes.active="{Binding IsSettingsActive}">
                 <Image Source="/Assets/Icons/settings.png" />
             </Button>
         </Grid>

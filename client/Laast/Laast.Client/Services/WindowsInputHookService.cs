@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
@@ -42,6 +43,9 @@ public partial class WindowsInputHookService : IInputHookService
     private static partial nint SetWindowsHookEx(int id, HookProc proc, nint module, uint threadId);
 
     [LibraryImport("user32.dll")]
+    private static partial short GetAsyncKeyState(int vk);
+
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial void UnhookWindowsHookEx(nint hook);
 
@@ -78,6 +82,9 @@ public partial class WindowsInputHookService : IInputHookService
     private readonly HookProc _keyboardProc, _mouseProc;
     private Thread? _thread;
     private uint _threadId;
+    private nint _kbHook, _mouseHook;
+    private readonly HashSet<uint> _blocked = [];
+
 
     public WindowsInputHookService()
     {
@@ -95,18 +102,18 @@ public partial class WindowsInputHookService : IInputHookService
         var ready = new ManualResetEventSlim();
         var error = 0;
 
+        _blocked.Clear();
         _thread = new Thread(() =>
         {
             _threadId = GetCurrentThreadId();
             PeekMessage(out _, 0, 0, 0, 0);
 
             var module = GetModuleHandle(null);
-            nint kb = 0, mouse = 0;
 
             if (listenKeyboard)
             {
-                kb = SetWindowsHookEx(WhKeyboardLl, _keyboardProc, module, 0);
-                if (kb == 0)
+                _kbHook = SetWindowsHookEx(WhKeyboardLl, _keyboardProc, module, 0);
+                if (_kbHook == 0)
                 {
                     error = Marshal.GetLastWin32Error();
                 }
@@ -114,8 +121,8 @@ public partial class WindowsInputHookService : IInputHookService
 
             if (listenMouse)
             {
-                mouse = SetWindowsHookEx(WhMouseLl, _mouseProc, module, 0);
-                if (mouse == 0)
+                _mouseHook = SetWindowsHookEx(WhMouseLl, _mouseProc, module, 0);
+                if (_mouseHook == 0)
                 {
                     error = Marshal.GetLastWin32Error();
                 }
@@ -130,14 +137,14 @@ public partial class WindowsInputHookService : IInputHookService
                 }
             }
 
-            if (kb != 0)
+            if (_kbHook != 0)
             {
-                UnhookWindowsHookEx(kb);
+                UnhookWindowsHookEx(_kbHook);
             }
 
-            if (mouse != 0)
+            if (_mouseHook != 0)
             {
-                UnhookWindowsHookEx(mouse);
+                UnhookWindowsHookEx(_mouseHook);
             }
         }) { IsBackground = true };
 
@@ -173,13 +180,30 @@ public partial class WindowsInputHookService : IInputHookService
     {
         if (code < 0)
         {
-            return CallNextHookEx(0, code, wParam, lParam);
+            return CallNextHookEx(_kbHook, code, wParam, lParam);
         }
 
         var e = Marshal.PtrToStructure<Kbdllhookstruct>(lParam);
         if ((e.flags & LlkhfInjected) == 0)
         {
-            return CallNextHookEx(0, code, wParam, lParam);
+            return CallNextHookEx(_kbHook, code, wParam, lParam);
+        }
+
+        if ((e.flags & LlkhfUp) != 0)
+        {
+            if (!_blocked.Remove(e.vkCode))
+            {
+                return CallNextHookEx(_kbHook, code, wParam, lParam);
+            }
+        }
+        else if (!_blocked.Contains(e.vkCode))
+        {
+            if ((GetAsyncKeyState((int)e.vkCode) & 0x8000) != 0)
+            {
+                return CallNextHookEx(_kbHook, code, wParam, lParam);
+            }
+
+            _blocked.Add(e.vkCode);
         }
 
         Intercept?.Invoke(new InputEvent
@@ -195,13 +219,13 @@ public partial class WindowsInputHookService : IInputHookService
     {
         if (code < 0)
         {
-            return CallNextHookEx(0, code, wParam, lParam);
+            return CallNextHookEx(_mouseHook, code, wParam, lParam);
         }
 
         var e = Marshal.PtrToStructure<Msllhookstruct>(lParam);
         if ((e.flags & LlmhfInjected) == 0)
         {
-            return CallNextHookEx(0, code, wParam, lParam);
+            return CallNextHookEx(_mouseHook, code, wParam, lParam);
         }
 
         var button = (int)wParam switch

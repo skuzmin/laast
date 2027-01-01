@@ -16,6 +16,7 @@ public class BoardService : IBoardService
     public BoardsStatus Status { get; private set; } = BoardsStatus.NotFound;
     public event Action? StatusChanged;
     public string Port => _serialPort?.PortName ?? "N/A";
+    public string FirmwareVersion { get; private set; } = "N/A";
     private volatile SerialPort? _serialPort;
     private readonly ILogger _logger;
     private readonly IConfirmationDialogService _confirmationDialogService;
@@ -63,6 +64,8 @@ public class BoardService : IBoardService
                     Status = BoardsStatus.Connected;
                     StatusChanged?.Invoke();
                     _ = Task.Run(() => PortsWatcher(_serialPort, _cts.Token));
+                    FirmwareVersion = GetFirmwareVersion();
+                    _logger.LogInformation("Success, connected to the port: {Port}", p);
                     return true;
                 }
             }
@@ -118,26 +121,30 @@ public class BoardService : IBoardService
         }
     }
 
-    private static bool IsReplyValid(string reply)
+    private bool IsReplyValid(string reply)
     {
         if (string.IsNullOrEmpty(reply))
         {
+            _logger.LogError("Board reply is empty");
             return false;
         }
 
         var parts = reply.Split(" ");
         if (parts.Length != 3)
         {
+            _logger.LogError("Board reply has wrong structure");
             return false;
         }
 
         if (parts[0] != LaastProtocol.Commands.CMD_HELLO || parts[1] != Constants.AppConnectionName)
         {
+            _logger.LogError("Board reply is wrong");
             return false;
         }
 
         if (parts[2] != LaastProtocol.Commands.PROTOCOL_VERSION)
         {
+            _logger.LogError("Protocol version mismatch");
             return false;
         }
 
@@ -180,6 +187,7 @@ public class BoardService : IBoardService
                     }
 
                     StatusChanged?.Invoke();
+                    FirmwareVersion = "N/A";
                     return;
                 }
 
@@ -214,6 +222,19 @@ public class BoardService : IBoardService
         {
             return false;
         }
+    }
+
+    private string GetFirmwareVersion()
+    {
+        if (_serialPort is null)
+        {
+            _logger.LogError("Get version error: Serial port is NULL");
+            return "N/A";
+        }
+
+        _serialPort.DiscardInBuffer();
+        _serialPort.WriteLine(LaastProtocol.Commands.CMD_VERSION);
+        return _serialPort.ReadLine().Trim();
     }
 
     public void Dispose()

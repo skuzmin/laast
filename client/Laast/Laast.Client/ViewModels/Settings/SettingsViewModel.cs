@@ -22,9 +22,13 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable
     private readonly SettingsConfiguration _config;
     [ObservableProperty] public partial bool IsBoardConnected { get; set; }
     [ObservableProperty] public partial string? PortName { get; set; }
+    [ObservableProperty] public partial string? FirmwareVersion { get; set; }
     public Field<string?> DebugLevel { get; }
+    public Field<string?> MinimizeMode { get; }
     public string ProtocolVersion { get; init; } = LaastProtocol.Commands.PROTOCOL_VERSION;
     public IReadOnlyList<string> DebugLevels { get; private set; }
+    public IReadOnlyList<string> MinimizeModes { get; private set; }
+    public IReadOnlyList<AppAction> AppHotkeys { get; private set; }
 
     public SettingsViewModel(ITopLevelService topLevelService, IBoardService boardService,
         ISettingsService settingsService, ILogger logger)
@@ -36,14 +40,31 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable
         _config = settingsService.Configuration;
         _boardService.StatusChanged += UpdateBoardStatus;
         DebugLevels = settingsService.DebugLevels;
+        MinimizeModes = settingsService.MinimizeModes;
+        AppHotkeys =
+        [
+            new AppAction("Pilot", Constants.AppActions.Pilot),
+            new AppAction("Bridge", Constants.AppActions.Bridge),
+            new AppAction("Windows", Constants.AppActions.Windows),
+            new AppAction("Commands", Constants.AppActions.Command),
+            new AppAction("Stop All", Constants.AppActions.StopAll)
+        ];
         DebugLevel = Field.Create(_config.GeneralConfiguration.DebugLevel)!;
-        DebugLevel.ValueChanged += OnValueChanged;
+        MinimizeMode = Field.Create(_config.GeneralConfiguration.MinimizeMode)!;
+        DebugLevel.ValueChanged += OnDebugLevelChanged;
+        MinimizeMode.ValueChanged += OnMinimizeModeChanged;
         UpdateBoardStatus();
     }
 
-    private void OnValueChanged(Field<string?> obj)
+    private void OnDebugLevelChanged(Field<string?> obj)
     {
         _logger.LogInformation("Debug level changed to: {Level}", obj.Value);
+        Save();
+    }
+
+    private void OnMinimizeModeChanged(Field<string?> obj)
+    {
+        _logger.LogInformation("Minimize mode changed to: {Mode}", obj.Value);
         Save();
     }
 
@@ -51,17 +72,20 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable
     {
         IsBoardConnected = _boardService.Status == BoardsStatus.Connected;
         PortName = _boardService.Port;
+        FirmwareVersion = _boardService.FirmwareVersion;
     }
 
     public void Dispose()
     {
         _boardService.StatusChanged -= UpdateBoardStatus;
-        DebugLevel.ValueChanged -= OnValueChanged;
+        DebugLevel.ValueChanged -= OnDebugLevelChanged;
+        MinimizeMode.ValueChanged -= OnMinimizeModeChanged;
     }
 
     private void Save()
     {
         _config.GeneralConfiguration.DebugLevel = DebugLevel.Value!;
+        _config.GeneralConfiguration.MinimizeMode = MinimizeMode.Value!;
         _settingsService.SaveConfiguration(_config);
     }
 

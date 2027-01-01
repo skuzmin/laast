@@ -35,6 +35,12 @@ public partial class BridgeViewModel : ViewModelBase, IDisposable
     {
         _bridgeService.Start();
     }
+    
+    [RelayCommand]
+    private void Stop()
+    {
+        _bridgeService.Stop();
+    }
 
     partial void OnInterceptMouseInputChanged(bool value)
     {

@@ -35,12 +35,12 @@ public partial class TitleBar : UserControl
         set => SetValue(IsMinimizeAvailableProperty, value);
     }
 
+    private Window? Host => TopLevel.GetTopLevel(this) as Window;
+
     public TitleBar()
     {
         InitializeComponent();
     }
-
-    private Window? Host => TopLevel.GetTopLevel(this) as Window;
 
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
@@ -52,9 +52,9 @@ public partial class TitleBar : UserControl
 
     private void Minimize_Click(object? sender, RoutedEventArgs e)
     {
-        if (Host is { } w)
+        if (TopLevel.GetTopLevel(this) is AppWindow window)
         {
-            w.WindowState = WindowState.Minimized;
+            window.Minimize();
         }
     }
 
