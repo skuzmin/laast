@@ -45,10 +45,10 @@
                             </Grid>
                             <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto">
                                 <TextBlock Grid.Column="0" VerticalAlignment="Center" Classes="text text-primary"
-                                           Text="Minimize level:" />
+                                           Text="Minimize mode:" />
                                 <ComboBox Grid.Column="2"
                                           Classes="combobox-small"
-                                          PlaceholderText="Minimize Level"
+                                          PlaceholderText="Minimize Mode"
                                           ItemsSource="{Binding MinimizeModes}"
                                           SelectedItem="{Binding MinimizeMode.Value, Mode=TwoWay}">
                                     <ComboBox.ItemTemplate>
