@@ -8,8 +8,6 @@
         <Border Grid.Row="0" Classes="title-section">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Classes="page-title">Bridge</TextBlock>
-                <Button Classes="btn primary" Command="{Binding StartCommand}">Start</Button>
-                <Button Classes="btn primary" Command="{Binding StopCommand}">Stop</Button>
             </StackPanel>
         </Border>
         <Border Grid.Row="1" Classes="page-section">

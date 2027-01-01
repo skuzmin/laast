@@ -6,6 +6,7 @@ using System.Runtime.Versioning;
 using System.Threading;
 using Laast.Client.Enums;
 using Laast.Client.Models;
+using Microsoft.Extensions.Logging;
 
 namespace Laast.Client.Services;
 
@@ -83,26 +84,44 @@ public partial class WindowsInputHookService : IInputHookService
     private Thread? _thread;
     private uint _threadId;
     private nint _kbHook, _mouseHook;
+    
     private readonly HashSet<uint> _blocked = [];
+    private readonly HashSet<int> _blockedButtons = [];
+    private volatile bool _captureKeyboard, _captureMouse;
+    private readonly ILogger _logger;
 
-
-    public WindowsInputHookService()
+    public WindowsInputHookService(ILogger logger)
     {
         _keyboardProc = KeyboardProc;
         _mouseProc = MouseProc;
+        _logger = logger;
     }
 
     public void Start(bool listenKeyboard, bool listenMouse)
     {
-        if (_thread != null)
+        if (_thread is null)
         {
-            throw new InvalidOperationException("Already started");
+            InstallHooks();
         }
 
+        _captureKeyboard = listenKeyboard;
+        _captureMouse = listenMouse;
+    }
+    
+    public void Stop() => _captureKeyboard = _captureMouse = false;
+
+    public void Dispose()
+    {
+        Stop();
+        RemoveHooks();
+        Intercept = null;
+    }
+
+    private void InstallHooks()
+    {
         var ready = new ManualResetEventSlim();
         var error = 0;
 
-        _blocked.Clear();
         _thread = new Thread(() =>
         {
             _threadId = GetCurrentThreadId();
@@ -110,22 +129,16 @@ public partial class WindowsInputHookService : IInputHookService
 
             var module = GetModuleHandle(null);
 
-            if (listenKeyboard)
+            _kbHook = SetWindowsHookEx(WhKeyboardLl, _keyboardProc, module, 0);
+            if (_kbHook == 0)
             {
-                _kbHook = SetWindowsHookEx(WhKeyboardLl, _keyboardProc, module, 0);
-                if (_kbHook == 0)
-                {
-                    error = Marshal.GetLastWin32Error();
-                }
+                error = Marshal.GetLastWin32Error();
             }
 
-            if (listenMouse)
+            _mouseHook = SetWindowsHookEx(WhMouseLl, _mouseProc, module, 0);
+            if (_mouseHook == 0)
             {
-                _mouseHook = SetWindowsHookEx(WhMouseLl, _mouseProc, module, 0);
-                if (_mouseHook == 0)
-                {
-                    error = Marshal.GetLastWin32Error();
-                }
+                error = Marshal.GetLastWin32Error();
             }
 
             ready.Set();
@@ -140,11 +153,13 @@ public partial class WindowsInputHookService : IInputHookService
             if (_kbHook != 0)
             {
                 UnhookWindowsHookEx(_kbHook);
+                _kbHook = 0;
             }
 
             if (_mouseHook != 0)
             {
                 UnhookWindowsHookEx(_mouseHook);
+                _mouseHook = 0;
             }
         }) { IsBackground = true };
 
@@ -156,11 +171,12 @@ public partial class WindowsInputHookService : IInputHookService
 
         if (error != 0)
         {
+            RemoveHooks();
             throw new Win32Exception(error);
         }
     }
 
-    public void Stop()
+    private void RemoveHooks()
     {
         if (_thread is null)
         {
@@ -174,6 +190,8 @@ public partial class WindowsInputHookService : IInputHookService
 
         _thread.Join();
         _thread = null;
+        _blocked.Clear();
+        _blockedButtons.Clear();
     }
 
     private nint KeyboardProc(int code, nint wParam, nint lParam)
@@ -184,12 +202,15 @@ public partial class WindowsInputHookService : IInputHookService
         }
 
         var e = Marshal.PtrToStructure<Kbdllhookstruct>(lParam);
+        _logger.LogTrace(    $"KB vk=0x{e.vkCode:X2} up={(e.flags & LlkhfUp) != 0} injected={(e.flags & LlkhfInjected) != 0} " +
+                             $"capture={_captureKeyboard}/{_captureMouse} blocked={_blocked.Contains(e.vkCode)}");
         if ((e.flags & LlkhfInjected) == 0)
         {
             return CallNextHookEx(_kbHook, code, wParam, lParam);
         }
 
-        if ((e.flags & LlkhfUp) != 0)
+        var isDown = (e.flags & LlkhfUp) == 0;
+        if (!isDown)
         {
             if (!_blocked.Remove(e.vkCode))
             {
@@ -198,7 +219,7 @@ public partial class WindowsInputHookService : IInputHookService
         }
         else if (!_blocked.Contains(e.vkCode))
         {
-            if ((GetAsyncKeyState((int)e.vkCode) & 0x8000) != 0)
+            if (!_captureKeyboard || (GetAsyncKeyState((int)e.vkCode) & 0x8000) != 0)
             {
                 return CallNextHookEx(_kbHook, code, wParam, lParam);
             }
@@ -210,7 +231,7 @@ public partial class WindowsInputHookService : IInputHookService
         {
             Kind = InputKind.Keyboard,
             Code = (int)e.vkCode,
-            IsDown = (e.flags & LlkhfUp) == 0
+            IsDown = isDown
         });
         return 1;
     }
@@ -237,24 +258,27 @@ public partial class WindowsInputHookService : IInputHookService
             _ => 0
         };
 
-        if (button == 0 || Intercept == null)
+        if (button == 0)
         {
-            return CallNextHookEx(0, code, wParam, lParam);
+            return CallNextHookEx(_mouseHook, code, wParam, lParam);
+        }
+
+        var isDown = (int)wParam is 0x201 or 0x204 or 0x207 or 0x20B;
+        if (isDown && _captureMouse)
+        {
+            _blockedButtons.Add(button);
+        }
+        else if (isDown || !_blockedButtons.Remove(button))
+        {
+            return CallNextHookEx(_mouseHook, code, wParam, lParam);
         }
 
         Intercept?.Invoke(new InputEvent
         {
             Kind = InputKind.Mouse,
             Code = button,
-            IsDown = (int)wParam is 0x201 or 0x204 or 0x207 or 0x20B
+            IsDown = isDown
         });
-
         return 1;
-    }
-
-    public void Dispose()
-    {
-        Stop();
-        Intercept = null;
     }
 }

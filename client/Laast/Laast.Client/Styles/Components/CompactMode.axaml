@@ -22,7 +22,7 @@
                 <Setter Property="Width" Value="{StaticResource CompactModeIconWidth}" />
             </Style>
             <Style Selector="^ TextBlock">
-                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontSize" Value="10" />
                 <Setter Property="FontFamily" Value="{StaticResource FontSecondary}" />
                 <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
             </Style>

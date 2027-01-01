@@ -32,6 +32,8 @@ public class BridgeService : IBridgeService
         _boardService = boardService;
         _sendTask = Task.Run(SendLoop);
         _boardService.StatusChanged += OnBoardStatusChanged;
+        _inputHookService.Intercept += OnIntercept;
+        _queue.Writer.TryWrite(LaastProtocol.Commands.CMD_RELEASE_ALL);
     }
 
     public void SaveConfiguration(BridgeConfiguration configuration)
@@ -54,17 +56,14 @@ public class BridgeService : IBridgeService
             return;
         }
 
-        _inputHookService.Intercept += OnIntercept;
         try
         {
             _inputHookService.Start(Configuration.InterceptKeyboardInput, Configuration.InterceptMouseInput);
-            _queue.Writer.TryWrite(LaastProtocol.Commands.CMD_RELEASE_ALL);
             SetStatus(true);
         }
         catch (Exception e)
         {
             _logger.LogError(e, "Bridge service start error");
-            _inputHookService.Intercept -= OnIntercept;
             _inputHookService.Stop();
             return;
         }
@@ -79,9 +78,7 @@ public class BridgeService : IBridgeService
             return;
         }
 
-        _inputHookService.Intercept -= OnIntercept;
         _inputHookService.Stop();
-        _queue.Writer.TryWrite(LaastProtocol.Commands.CMD_RELEASE_ALL);
         SetStatus(false);
         _logger.LogInformation("Bridge service: Stop");
     }
@@ -147,6 +144,8 @@ public class BridgeService : IBridgeService
     public void Dispose()
     {
         Stop();
+        _inputHookService.Intercept -= OnIntercept;
+        _queue.Writer.TryWrite(LaastProtocol.Commands.CMD_RELEASE_ALL);
         _queue.Writer.TryComplete();
         _sendTask.Wait(TimeSpan.FromSeconds(1));
     }
