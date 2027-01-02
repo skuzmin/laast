@@ -8,13 +8,19 @@ namespace Laast.Client.Services;
 
 public class ConfirmationDialogService : IConfirmationDialogService
 {
+    private Task<bool>? _dialog;
+
     public Task<bool> ConfirmAsync(ConfirmationDialogConfig config)
     {
-        return Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime
+        if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime
+            {
+                MainWindow: { } owner
+            } || _dialog is { IsCompleted: false })
         {
-            MainWindow: { } owner
+            return Task.FromResult(false);
         }
-            ? Task.FromResult(false)
-            : new ConfirmationDialog(config).ShowDialog<bool>(owner);
+
+        _dialog = new ConfirmationDialog(config).ShowDialog<bool>(owner);
+        return _dialog;
     }
 }
